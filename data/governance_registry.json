@@ -1,0 +1,141 @@
+{
+  "credit-scoring-v2.1": {
+    "model_id": "credit-scoring-v2.1",
+    "model_name": "Consumer Credit Scoring Model",
+    "owner": "sarah.johnson@company.com",
+    "business_unit": "Consumer Lending",
+    "risk_tier": "critical",
+    "approval_status": "approved",
+    "created_at": "2026-02-20 20:31:14.068629",
+    "last_reviewed": "2026-02-20 20:31:14.068702",
+    "audit_trail": [
+      "[2026-02-20T20:31:14.068668] Initial model development completed",
+      "[2026-02-20T20:31:14.068680] Fairness audit passed - no discriminatory bias detected",
+      "[2026-02-20T20:31:14.068712] Governance review completed",
+      "[2026-02-20T20:31:14.068715] Approved by Risk Management Committee"
+    ],
+    "compliance_tags": [
+      "EU_AI_ACT_HIGH",
+      "FAIR_LENDING",
+      "ECOA",
+      "SR_11_7"
+    ],
+    "description": "Machine learning model for automated consumer credit decisions. Uses gradient boosting with 47 features including credit history, income, and debt-to-income ratio."
+  },
+  "fraud-detection-v1.3": {
+    "model_id": "fraud-detection-v1.3",
+    "model_name": "Real-time Fraud Detection System",
+    "owner": "michael.chen@company.com",
+    "business_unit": "Risk Operations",
+    "risk_tier": "high",
+    "approval_status": "approved",
+    "created_at": "2026-02-20 20:31:14.069067",
+    "last_reviewed": "2026-02-20 20:31:14.069085",
+    "audit_trail": [
+      "[2026-02-20T20:31:14.069077] Model training completed on 6 months historical data",
+      "[2026-02-20T20:31:14.069081] A/B testing showed 23% improvement in fraud detection",
+      "[2026-02-20T20:31:14.069087] Governance review completed",
+      "[2026-02-20T20:31:14.069089] Approved by Security Operations Lead"
+    ],
+    "compliance_tags": [
+      "PCI_DSS",
+      "GDPR"
+    ],
+    "description": "Real-time transaction fraud detection using ensemble methods. Processes 50K+ transactions per second with sub-100ms latency."
+  },
+  "churn-prediction-v1.0": {
+    "model_id": "churn-prediction-v1.0",
+    "model_name": "Customer Churn Prediction",
+    "owner": "emily.rodriguez@company.com",
+    "business_unit": "Customer Success",
+    "risk_tier": "medium",
+    "approval_status": "under_review",
+    "created_at": "2026-02-20 20:31:14.069384",
+    "last_reviewed": null,
+    "audit_trail": [
+      "[2026-02-20T20:31:14.069392] Model developed using 2 years of customer interaction data",
+      "[2026-02-20T20:31:14.069396] Privacy review requested - pending approval"
+    ],
+    "compliance_tags": [
+      "GDPR",
+      "CCPA"
+    ],
+    "description": "Predicts likelihood of customer churn in next 90 days. Used to prioritize retention campaigns and customer outreach."
+  },
+  "chatbot-intent-v2.0": {
+    "model_id": "chatbot-intent-v2.0",
+    "model_name": "Customer Service Chatbot Intent Classifier",
+    "owner": "david.kim@company.com",
+    "business_unit": "Customer Service",
+    "risk_tier": "low",
+    "approval_status": "approved",
+    "created_at": "2026-02-20 20:31:14.069694",
+    "last_reviewed": "2026-02-20 20:31:14.069711",
+    "audit_trail": [
+      "[2026-02-20T20:31:14.069705] Intent classification accuracy: 94.2%",
+      "[2026-02-20T20:31:14.069713] Governance review completed",
+      "[2026-02-20T20:31:14.069715] Approved by Customer Service Director"
+    ],
+    "compliance_tags": [
+      "GDPR"
+    ],
+    "description": "Classifies customer service inquiries into 25 intent categories. Routes conversations to appropriate teams or provides automated responses."
+  },
+  "product-recommendations-v3.2": {
+    "model_id": "product-recommendations-v3.2",
+    "model_name": "Product Recommendation Engine",
+    "owner": "lisa.martinez@company.com",
+    "business_unit": "E-commerce",
+    "risk_tier": "medium",
+    "approval_status": "approved",
+    "created_at": "2026-02-20 20:31:14.070124",
+    "last_reviewed": "2026-02-20 20:31:14.070141",
+    "audit_trail": [
+      "[2026-02-20T20:31:14.070133] A/B test results: 18% increase in conversion rate",
+      "[2026-02-20T20:31:14.070137] Bias audit: No significant demographic skew detected",
+      "[2026-02-20T20:31:14.070143] Governance review completed",
+      "[2026-02-20T20:31:14.070145] Approved by E-commerce Product Lead"
+    ],
+    "compliance_tags": [
+      "GDPR",
+      "CCPA"
+    ],
+    "description": "Collaborative filtering and content-based recommendation system. Personalizes product suggestions based on browsing and purchase history."
+  },
+  "doc-classifier-v1.1": {
+    "model_id": "doc-classifier-v1.1",
+    "model_name": "Internal Document Classification System",
+    "owner": "james.taylor@company.com",
+    "business_unit": "IT Operations",
+    "risk_tier": "low",
+    "approval_status": "pending",
+    "created_at": "2026-02-20 20:31:14.070640",
+    "last_reviewed": null,
+    "audit_trail": [
+      "[2026-02-20T20:31:14.070648] Model training completed",
+      "[2026-02-20T20:31:14.070652] Awaiting governance review before deployment"
+    ],
+    "compliance_tags": [],
+    "description": "Automatically classifies and tags internal documents for knowledge management. Supports 50+ document categories."
+  },
+  "dynamic-pricing-v1.5": {
+    "model_id": "dynamic-pricing-v1.5",
+    "model_name": "Dynamic Pricing Optimization",
+    "owner": "robert.anderson@company.com",
+    "business_unit": "Pricing Strategy",
+    "risk_tier": "high",
+    "approval_status": "rejected",
+    "created_at": "2026-02-20 20:31:14.071237",
+    "last_reviewed": "2026-02-20 20:31:14.071251",
+    "audit_trail": [
+      "[2026-02-20T20:31:14.071245] Initial model review completed",
+      "[2026-02-20T20:31:14.071253] Governance review completed",
+      "[2026-02-20T20:31:14.071255] Rejected by Ethics Review Board: Insufficient fairness controls - potential for discriminatory pricing"
+    ],
+    "compliance_tags": [
+      "FAIR_PRICING",
+      "CONSUMER_PROTECTION"
+    ],
+    "description": "Real-time pricing optimization based on demand, inventory, and competitor pricing. Adjusts prices dynamically to maximize revenue."
+  }
+}
