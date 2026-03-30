@@ -74,6 +74,7 @@ dev = [
 
 watsonx = [
     "ibm-watsonx-ai>=0.5",
+    "ibm-watson-openscale>=3.0",
 ]
 
 aws = [
@@ -81,8 +82,19 @@ aws = [
     "sagemaker>=2.190",
 ]
 
+azure = [
+    "azure-ai-ml>=1.16",
+    "azure-identity>=1.16",
+]
+
+responsible_ai = [
+    "scikit-learn>=1.4",
+    "fairlearn>=0.10",
+    "aif360>=0.6",
+]
+
 all = [
-    "ai-governance-toolkit[dev,watsonx,aws]",
+    "ai-governance-toolkit[dev,watsonx,aws,azure,responsible_ai]",
 ]
 
 [project.urls]

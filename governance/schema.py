@@ -11,7 +11,7 @@ format for tracking AI models throughout their lifecycle.
 
 from datetime import datetime
 from enum import Enum
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -123,6 +123,16 @@ class GovernanceMetadata(BaseModel):
     description: str = Field(
         default="",
         description="Brief description of model purpose and use case"
+    )
+
+    fairness_results: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Structured fairness evaluation outputs from Chapter 2 checks"
+    )
+
+    explanation_references: List[str] = Field(
+        default_factory=list,
+        description="References to persisted explanation artifacts"
     )
 
     class Config:

@@ -135,7 +135,7 @@ streamlit run dashboards/governance_dash.py
 ```
 
 ### Chapter 2: Responsible AI with Watsonx
-*Coming soon - Fairness monitoring, bias detection, SHAP explanations*
+*Implemented - Fairness monitoring, bias detection, SHAP explanations, and fairness gating*
 
 ### Chapter 3: AI Risk and Control Frameworks
 *Coming soon - Risk scoring engine, CI/CD governance gates*

@@ -1,0 +1,22 @@
+2026-03-30 - Dependency conflict after installing chapter 2 stack
+What went wrong:
+- Installing project dependencies pulled transitive versions that conflict with existing environment packages:
+  - langchain-openai requires openai >=2.26.0,<3.0.0 but openai 1.83.0 was installed
+  - transformers requires tokenizers >=0.22.0,<=0.23.0 but tokenizers 0.20.3 was installed
+  - grpcio-tools requires protobuf >=6.31.1,<7.0.0 but protobuf 5.29.6 was installed
+  - langchain-redis requires urllib3 >=2.4.0,<3.0.0 but urllib3 1.26.20 is installed
+How to avoid next time:
+- Use a dedicated project virtual environment before dependency upgrades.
+- Keep chapter-specific dependencies isolated in optional extras and install only required extras.
+- Run `pip check` immediately after dependency install and pin conflicting packages in `pyproject.toml`.
+- Avoid broad install/update operations that include unrelated heavy stacks while implementing a focused chapter.
+
+2026-03-30 - Fairlearn MetricFrame group parsing bug
+What went wrong:
+- The first implementation assumed `MetricFrame.by_group.to_dict()` directly mapped group -> accuracy.
+- In practice it maps metric -> {group -> value}, which caused `TypeError: float() argument must be a string or a real number, not 'dict'`.
+How to avoid next time:
+- Add an assertion test for the exact shape of third-party output objects before converting values.
+- Normalize external library outputs with explicit schema adapters instead of direct casting.
+- Keep one failing test that covers library integration object structure when upgrading dependencies.
+
