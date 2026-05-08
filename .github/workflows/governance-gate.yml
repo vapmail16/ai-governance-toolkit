@@ -1,0 +1,58 @@
+name: AI Governance Gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "models/**"
+      - "governance/**"
+      - "config/**"
+      - "data/ch03_*"
+      - "scripts/risk_assessment.py"
+      - "scripts/run_monitoring_assessment.py"
+  pull_request:
+    branches: [main]
+    paths:
+      - "models/**"
+      - "governance/**"
+      - "config/**"
+      - "data/ch03_*"
+      - "scripts/risk_assessment.py"
+      - "scripts/run_monitoring_assessment.py"
+
+jobs:
+  governance-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install toolkit
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run governance risk assessment
+        env:
+          GOVERNANCE_PLATFORM: ${{ vars.GOVERNANCE_PLATFORM }}
+        run: |
+          python scripts/risk_assessment.py \
+            --model-config models/config.json \
+            --output risk_report.json \
+            --html-output risk_report.html \
+            --enforce-gate \
+            --gate-policy config/governance_gate.yaml
+
+      - name: Upload governance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: governance-report
+          path: |
+            risk_report.json
+            risk_report.md
+            risk_report.html

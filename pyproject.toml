@@ -55,6 +55,7 @@ dependencies = [
 
     # Templating
     "jinja2>=3.1",
+    "pyyaml>=6.0",
 
     # Evaluation
     "deepeval>=0.21",
@@ -103,18 +104,19 @@ Documentation = "https://agentic-ai-governance.lovable.app"
 Repository = "https://github.com/vapmail16/ai-governance-toolkit"
 "Bug Tracker" = "https://github.com/vapmail16/ai-governance-toolkit/issues"
 
-[tool.setuptools]
-packages = ["governance", "agents", "evaluation", "dashboards"]
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["governance*", "dashboards"]
 
 [tool.setuptools.package-data]
-governance = ["py.typed"]
+governance = ["py.typed", "templates/*.html.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
-addopts = "-v --cov=governance --cov=agents --cov=evaluation --cov-report=term-missing"
+addopts = "-v --cov=governance --cov=dashboards --cov-report=term-missing"
 
 [tool.black]
 line-length = 100

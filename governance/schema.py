@@ -135,12 +135,65 @@ class GovernanceMetadata(BaseModel):
         description="References to persisted explanation artifacts"
     )
 
+    business_owner: Optional[str] = Field(
+        default=None,
+        description="Business accountable owner; risk checks fall back to owner if unset",
+    )
+    technical_owner: Optional[str] = Field(
+        default=None,
+        description="Technical owner; risk checks fall back to owner if unset",
+    )
+    intended_use: Optional[str] = Field(
+        default=None,
+        description="Documented intended use narrative; falls back to description in checks",
+    )
+    training_data_sources: List[str] = Field(
+        default_factory=list,
+        description="Documented training data sources or dataset identifiers",
+    )
+    human_oversight_required: bool = Field(
+        default=False,
+        description="Whether human oversight is declared for high-impact models",
+    )
+    monitoring_plan_documented: bool = Field(
+        default=False,
+        description="Whether continuous monitoring is documented for this model",
+    )
+    current_input_psi: Optional[float] = Field(
+        default=None,
+        description="Latest population stability index (PSI) for input features",
+    )
+    current_output_psi: Optional[float] = Field(
+        default=None,
+        description="Latest PSI or drift metric on model outputs / predictions",
+    )
+    output_label_drift_chi2: Optional[float] = Field(
+        default=None,
+        description="Pearson chi-square statistic for baseline vs current label counts (Chapter 3)",
+    )
+    held_out_accuracy: Optional[float] = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+        description="Reported accuracy on held-out test set when available (0–1)",
+    )
+
     class Config:
         """Pydantic configuration"""
         json_encoders = {
             datetime: lambda v: v.isoformat()
         }
         use_enum_values = True
+
+    def effective_intended_use(self) -> str:
+        """Narrative used for documentation completeness checks (Chapter 3)."""
+        return (self.intended_use or self.description or "").strip()
+
+    def effective_business_owner(self) -> str:
+        return (self.business_owner or self.owner or "").strip()
+
+    def effective_technical_owner(self) -> str:
+        return (self.technical_owner or self.owner or "").strip()
 
     def add_audit_entry(self, entry: str) -> None:
         """

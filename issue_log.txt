@@ -20,3 +20,23 @@ How to avoid next time:
 - Normalize external library outputs with explicit schema adapters instead of direct casting.
 - Keep one failing test that covers library integration object structure when upgrading dependencies.
 
+2026-05-08 - Chapter 3 packaging and CI ergonomics
+What went wrong:
+- Listing setuptools packages as flat `governance` omitted new subpackages (`governance.adapters`, `governance.monitoring`), which breaks editable installs that rely on explicit discovery.
+- Pytest coverage targeted `agents` and `evaluation` packages that are not present in this workspace, adding noise.
+How to avoid next time:
+- Prefer `[tool.setuptools.packages.find]` with `include = ["governance*", ...]` that matches the repo layout, or enumerate every subpackage explicitly.
+- Point `--cov` only at installable package roots that exist in the tree.
+- When adding optional cloud adapters, keep heavy imports lazy where practical; map proprietary IDs (e.g. MLflow registry stages) through explicit helpers such as `approval_from_mlflow_stage` instead of reusing unrelated enums.
+
+2026-05-08 - Offline Chapter 3 monitoring completion (no external integrations)
+What went wrong:
+- README draft briefly referenced concrete sample CSV paths that were not shipped with the repo.
+How to avoid next time:
+- Use `path/to/...` placeholders in documentation unless matching fixture files exist under `data/` or `tests/fixtures/`.
+
+2026-05-08 - Chapter 3 gate YAML, χ² label drift, HTML reports, regression goldens
+What went wrong:
+- Nothing blocking; tier gate policy requires PyYAML (`dependencies` in `pyproject.toml`).
+How to avoid next time:
+- Regenerate `tests/fixtures/ch03/golden_risk_report_medium.json` intentionally whenever default checks change; keep the generator command in team notes or a maintainer script.

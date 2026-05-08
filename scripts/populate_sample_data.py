@@ -32,7 +32,12 @@ def populate_sample_data():
         description="Machine learning model for automated consumer credit decisions. "
                     "Uses gradient boosting with 47 features including credit history, "
                     "income, and debt-to-income ratio.",
-        compliance_tags=["EU_AI_ACT_HIGH", "FAIR_LENDING", "ECOA", "SR_11_7"]
+        compliance_tags=["EU_AI_ACT_HIGH", "FAIR_LENDING", "ECOA", "SR_11_7"],
+        training_data_sources=["historical_lending_book_v4"],
+        human_oversight_required=True,
+        monitoring_plan_documented=True,
+        held_out_accuracy=0.91,
+        fairness_results={"demographic_parity_ratio": 0.93},
     )
     credit_model.add_audit_entry("Initial model development completed")
     credit_model.add_audit_entry("Fairness audit passed - no discriminatory bias detected")
@@ -54,7 +59,10 @@ def populate_sample_data():
         approval_status=ApprovalStatus.APPROVED,
         description="Real-time transaction fraud detection using ensemble methods. "
                     "Processes 50K+ transactions per second with sub-100ms latency.",
-        compliance_tags=["PCI_DSS", "GDPR"]
+        compliance_tags=["PCI_DSS", "GDPR"],
+        training_data_sources=["transactions_archive_curated"],
+        human_oversight_required=True,
+        fairness_results={"review_status": "complete"},
     )
     fraud_model.add_audit_entry("Model training completed on 6 months historical data")
     fraud_model.add_audit_entry("A/B testing showed 23% improvement in fraud detection")
@@ -76,7 +84,8 @@ def populate_sample_data():
         approval_status=ApprovalStatus.UNDER_REVIEW,
         description="Predicts likelihood of customer churn in next 90 days. "
                     "Used to prioritize retention campaigns and customer outreach.",
-        compliance_tags=["GDPR", "CCPA"]
+        compliance_tags=["GDPR", "CCPA"],
+        training_data_sources=["crm_interactions_v2"],
     )
     churn_model.add_audit_entry("Model developed using 2 years of customer interaction data")
     churn_model.add_audit_entry("Privacy review requested - pending approval")
@@ -97,7 +106,8 @@ def populate_sample_data():
         approval_status=ApprovalStatus.APPROVED,
         description="Classifies customer service inquiries into 25 intent categories. "
                     "Routes conversations to appropriate teams or provides automated responses.",
-        compliance_tags=["GDPR"]
+        compliance_tags=["GDPR"],
+        training_data_sources=["intent_logs_redacted"],
     )
     chatbot_model.add_audit_entry("Intent classification accuracy: 94.2%")
     chatbot_model.approve("Customer Service Director")
@@ -118,7 +128,8 @@ def populate_sample_data():
         approval_status=ApprovalStatus.APPROVED,
         description="Collaborative filtering and content-based recommendation system. "
                     "Personalizes product suggestions based on browsing and purchase history.",
-        compliance_tags=["GDPR", "CCPA"]
+        compliance_tags=["GDPR", "CCPA"],
+        training_data_sources=["purchase_behavior_aggregate"],
     )
     recommendation_model.add_audit_entry("A/B test results: 18% increase in conversion rate")
     recommendation_model.add_audit_entry("Bias audit: No significant demographic skew detected")
@@ -140,7 +151,8 @@ def populate_sample_data():
         approval_status=ApprovalStatus.PENDING,
         description="Automatically classifies and tags internal documents for knowledge management. "
                     "Supports 50+ document categories.",
-        compliance_tags=[]
+        compliance_tags=[],
+        training_data_sources=["internal_docs_snapshot"],
     )
     doc_classifier.add_audit_entry("Model training completed")
     doc_classifier.add_audit_entry("Awaiting governance review before deployment")
@@ -161,7 +173,9 @@ def populate_sample_data():
         approval_status=ApprovalStatus.REJECTED,
         description="Real-time pricing optimization based on demand, inventory, and competitor pricing. "
                     "Adjusts prices dynamically to maximize revenue.",
-        compliance_tags=["FAIR_PRICING", "CONSUMER_PROTECTION"]
+        compliance_tags=["FAIR_PRICING", "CONSUMER_PROTECTION"],
+        training_data_sources=["pricing_signals_lab"],
+        human_oversight_required=True,
     )
     pricing_model.add_audit_entry("Initial model review completed")
     pricing_model.reject("Ethics Review Board",

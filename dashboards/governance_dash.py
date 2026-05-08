@@ -18,6 +18,21 @@ import streamlit as st
 import pandas as pd
 from governance.registry import GovernanceRegistry
 from governance.schema import RiskTier, ApprovalStatus
+from governance.default_checks import build_default_engine
+
+
+@st.cache_data(show_spinner=False)
+def evaluate_models_batch(model_ids: tuple, registry_path_str: str, registry_mtime: float) -> dict:
+    """Cached risk evaluations keyed by model_id (mtime busts cache when registry file changes)."""
+    del registry_mtime  # fingerprint only
+    reg = GovernanceRegistry(registry_path=registry_path_str)
+    engine = build_default_engine()
+    out = {}
+    for mid in model_ids:
+        meta = reg.get_model(mid)
+        if meta:
+            out[mid] = engine.evaluate(meta)
+    return out
 
 
 def main():
@@ -134,10 +149,25 @@ def main():
         approval_status=None if selected_status == "All" else selected_status
     )
 
+    registry_mtime = registry.registry_path.stat().st_mtime
+    risk_by_id = evaluate_models_batch(
+        tuple(m.model_id for m in filtered_models),
+        str(registry.registry_path),
+        registry_mtime,
+    )
+
     # Display models table
     if filtered_models:
         models_data = []
         for model in filtered_models:
+            ev = risk_by_id.get(model.model_id, {})
+            crit = ev.get("critical_failures") or []
+            if crit or ev.get("passed") is False:
+                gate_sig = "🔴"
+            elif ev.get("passed") is True:
+                gate_sig = "🟢"
+            else:
+                gate_sig = "—"
             models_data.append({
                 "Model ID": model.model_id,
                 "Model Name": model.model_name,
@@ -146,7 +176,9 @@ def main():
                 "Risk Tier": model.risk_tier.upper(),
                 "Status": model.approval_status.replace("_", " ").title(),
                 "Last Reviewed": model.last_reviewed.strftime("%Y-%m-%d") if model.last_reviewed else "Never",
-                "Compliance Tags": ", ".join(model.compliance_tags) if model.compliance_tags else "None"
+                "Compliance Tags": ", ".join(model.compliance_tags) if model.compliance_tags else "None",
+                "Risk score": ev.get("risk_score", ""),
+                "Gate": gate_sig,
             })
 
         df = pd.DataFrame(models_data)
@@ -196,12 +228,31 @@ def main():
                     else:
                         st.write("No audit trail entries")
 
+                    st.divider()
+                    st.write("**Chapter 3 — Risk scoring (default checks)**")
+                    risk_eval = build_default_engine().evaluate(selected_model)
+                    rc1, rc2, rc3 = st.columns(3)
+                    with rc1:
+                        st.metric("Composite risk score", risk_eval["risk_score"])
+                    with rc2:
+                        st.metric("All checks passed", "Yes" if risk_eval["passed"] else "No")
+                    with rc3:
+                        crit = risk_eval.get("critical_failures") or []
+                        st.metric("Critical failures", len(crit))
+                    if crit:
+                        st.error("Critical failed checks: " + ", ".join(crit))
+                    failed_names = [
+                        d["name"] for d in risk_eval.get("details", []) if not d.get("passed")
+                    ]
+                    if failed_names:
+                        st.warning("Failed checks: " + ", ".join(failed_names[:12]))
+
     else:
         st.info("No models match the selected filters.")
 
     # Footer
     st.markdown("---")
-    st.caption("AI Governance Toolkit - Chapter 1: Enterprise AI Governance Foundations")
+    st.caption("AI Governance Toolkit — Chapters 1–3 (registry, fairness hooks, risk scoring)")
 
 
 if __name__ == "__main__":

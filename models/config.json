@@ -1,0 +1,19 @@
+{
+  "platform": "local",
+  "inline_metadata": {
+    "model_id": "governance-ci-sample-v1",
+    "model_name": "Governance CI Sample Model",
+    "owner": "ml.owner@example.com",
+    "business_unit": "Platform Engineering",
+    "risk_tier": "medium",
+    "approval_status": "approved",
+    "description": "Demonstration model for automated governance gates with documented intended use exceeding fifty characters.",
+    "training_data_sources": ["synthetic_training_set_v3"],
+    "audit_trail": [
+      "[2026-01-01T00:00:00] Registered for CI governance gate demonstration"
+    ],
+    "last_reviewed": "2026-01-02T12:00:00",
+    "monitoring_plan_documented": false,
+    "human_oversight_required": false
+  }
+}

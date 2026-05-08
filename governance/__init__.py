@@ -5,8 +5,8 @@ This package provides the foundational governance infrastructure for AI systems,
 including metadata schemas, registries, risk engines, and compliance tools.
 """
 
-from .schema import GovernanceMetadata, RiskTier, ApprovalStatus
-from .fairness import run_fairness_analysis, run_disparate_impact_analysis
+from .schema import ApprovalStatus, GovernanceMetadata, RiskTier
+from .fairness import run_disparate_impact_analysis, run_fairness_analysis
 from .fairness_gate import evaluate_fairness_gate
 from .explainability import explain_prediction, generate_adverse_action_notice
 from .platforms import (
@@ -14,6 +14,12 @@ from .platforms import (
     run_clarify_pre_training_bias,
     retrieve_azure_rai_scorecard,
 )
+from .risk_engine import CheckResult, RiskCheck, RiskScoringEngine
+from .default_checks import build_default_engine
+from .ci_gate import evaluate_gate
+from .gate_policy import GateLimits, load_gate_policy, resolve_gate_limits
+from .risk_reporting import render_html_report, render_markdown_report
+from .adapters.resolver import resolve_metadata
 
 __version__ = "0.1.0"
 
@@ -29,4 +35,15 @@ __all__ = [
     "configure_watsonx_fairness_monitor",
     "run_clarify_pre_training_bias",
     "retrieve_azure_rai_scorecard",
+    "RiskCheck",
+    "CheckResult",
+    "RiskScoringEngine",
+    "build_default_engine",
+    "evaluate_gate",
+    "GateLimits",
+    "load_gate_policy",
+    "resolve_gate_limits",
+    "render_markdown_report",
+    "render_html_report",
+    "resolve_metadata",
 ]

@@ -23,39 +23,34 @@ Every governance concept in this book comes with executable Python code. This re
 
 ```
 ai-governance-toolkit/
-├── governance/                    # Core governance package
-│   ├── schema.py                  # Pydantic metadata models
-│   ├── registry.py                # Model registry with CRUD operations
-│   ├── schema_extensions.py       # Industry-specific extensions
-│   ├── risk_engine.py            # [Ch3] Risk scoring
-│   ├── compliance.py             # [Ch4] Regulatory mapping
-│   ├── ethics.py                 # [Ch5] Ethical validation
-│   ├── observability.py          # [Ch6] Monitoring & tracing
-│   ├── guardrails.py             # [Ch7] Input/output guards
-│   └── deployment.py             # [Ch8] MLflow integration
-├── agents/                        # Governed agent implementations
-│   ├── governed_agent.py         # [Ch7] LangGraph agent
-│   └── multi_agent.py            # [Ch7] CrewAI multi-agent
-├── evaluation/                    # Testing and validation
-│   ├── red_team.py               # [Ch9] Automated red-teaming
-│   └── llm_eval.py               # [Ch9] LLM evaluation
-├── dashboards/                    # Streamlit dashboards
-│   ├── governance_dash.py        # [Ch1] Main governance dashboard
-│   └── monitoring.py             # [Ch6] Real-time monitoring
-├── scripts/                       # Utility scripts
-│   └── populate_sample_data.py   # Generate sample governance data
-├── templates/                     # Document templates
-│   ├── audit_report.md           # Audit report template
-│   └── model_card.md             # Model documentation
-├── config/                        # Configuration files
-│   └── governance.yaml           # Governance configuration
-├── data/                         # Data and registries
-│   └── governance_registry.json  # Model governance records
-├── tests/                        # Test suite
-│   └── test_schema.py           # Schema validation tests
-├── notebooks/                    # Jupyter notebooks
-│   └── [Chapter-specific notebooks]
-└── pyproject.toml               # Python package configuration
+├── governance/                    # Core governance package (Ch1–Ch3)
+│   ├── schema.py
+│   ├── registry.py
+│   ├── schema_extensions.py
+│   ├── fairness.py / fairness_gate.py / explainability.py   # Ch2
+│   ├── risk_engine.py / default_checks.py                  # Ch3
+│   ├── ci_gate.py / gate_policy.py / risk_reporting.py     # Ch3 gate & reports
+│   ├── adapters/
+│   ├── monitoring/
+│   ├── platforms/
+│   └── templates/               # Ch3 HTML (e.g. risk_report.html.j2)
+├── dashboards/
+│   └── governance_dash.py
+├── scripts/
+│   ├── populate_sample_data.py
+│   ├── risk_assessment.py         # Ch3 assessment CLI
+│   └── run_monitoring_assessment.py  # Ch3 offline drift CLI
+├── models/
+│   └── config.json               # Sample metadata for CI / demos
+├── config/
+│   └── governance_gate.yaml       # Ch3 tier-aware deployment thresholds
+├── data/
+│   ├── governance_registry.json
+│   └── ch03_*                    # Demo drift fixtures (CSV / JSON)
+├── notebooks/
+│   └── ch03_risk_monitoring.ipynb
+├── tests/
+└── pyproject.toml
 ```
 
 ## 🚀 Quick Start
@@ -138,7 +133,54 @@ streamlit run dashboards/governance_dash.py
 *Implemented - Fairness monitoring, bias detection, SHAP explanations, and fairness gating*
 
 ### Chapter 3: AI Risk and Control Frameworks
-*Coming soon - Risk scoring engine, CI/CD governance gates*
+
+**What you'll build:**
+- Pluggable **risk scoring engine** with weighted checks and severities
+- **Default check library** (documentation, risk tier, validation, approval, monitoring)
+- **Configurable deployment gate** via `config/governance_gate.yaml` (tier-specific `min_score`, `max_failed_checks`, optional `max_label_chi2`)
+- **Platform adapters** (local JSON, registry file, watsonx/Azure/SageMaker/Vertex-shaped payloads, MLflow registry)
+- **Offline monitoring** — CSV PSI, prediction PSI, **label histogram χ²**, Evidently-shaped JSON → metadata → re-score (`governance/monitoring/reassessment.py`)
+- **Reports**: Markdown + **print-friendly HTML** (`governance/templates/risk_report.html.j2`) for PDF export from the browser
+- **Dashboard**: registry table columns **Risk score** + **Gate** (🟢/🔴), plus detail pane scoring
+- **Regression goldens**: `tests/fixtures/ch03/` snapshot for a passing medium-risk fixture
+- **Notebook walkthrough**: `notebooks/ch03_risk_monitoring.ipynb`
+- **Demo fixtures** (copy-paste locally): `data/ch03_baseline_features.csv`, `data/ch03_current_features.csv`, `data/ch03_label_counts.json`, `data/ch03_drift_metrics.json`
+
+**Key files:**
+- `config/governance_gate.yaml`, `governance/gate_policy.py`, `governance/ci_gate.py`
+- `governance/risk_engine.py`, `governance/default_checks.py`
+- `governance/adapters/`, `governance/monitoring/`, `governance/risk_reporting.py`, `governance/templates/risk_report.html.j2`
+- `scripts/risk_assessment.py`, `scripts/run_monitoring_assessment.py`
+- `models/config.json`, `.github/workflows/governance-gate.yml`
+
+**Try it (risk assessment + tier gate + HTML):**
+```bash
+python scripts/risk_assessment.py \
+  --model-config models/config.json \
+  --output risk_report.json \
+  --html-output risk_report.html \
+  --enforce-gate \
+  --gate-policy config/governance_gate.yaml
+```
+
+**Offline monitoring with bundled demo files:**
+```bash
+python scripts/run_monitoring_assessment.py \
+  --model-config models/config.json \
+  --baseline-features data/ch03_baseline_features.csv \
+  --current-features data/ch03_current_features.csv \
+  --feature-column score \
+  --label-counts-json data/ch03_label_counts.json \
+  --evidently-json data/ch03_drift_metrics.json \
+  --output-report monitoring_risk_report.json \
+  --html-output monitoring_risk_report.html
+```
+
+**Notebook:** `jupyter notebook notebooks/ch03_risk_monitoring.ipynb` (from repo root).
+
+Label-count JSON shape: `{"baseline": {"class_a": 10, "class_b": 90}, "current": {...}}` → Pearson χ² homogeneity statistic stored as `label_drift_chi2` / `output_label_drift_chi2`.
+
+Evidently-style JSON can be flat `{"input_psi": 0.12, "output_psi": 0.08}` or nested under `metrics.dataset_drift.psi` / `metrics.prediction_drift.psi`.
 
 ### Chapter 4: Regulatory Compliance
 *Coming soon - EU AI Act mapping, compliance automation*
@@ -170,7 +212,7 @@ streamlit run dashboards/governance_dash.py
 pytest
 
 # Run with coverage
-pytest --cov=governance --cov=agents --cov-report=html
+pytest --cov=governance --cov=dashboards --cov-report=html
 
 # Run specific test file
 pytest tests/test_schema.py -v

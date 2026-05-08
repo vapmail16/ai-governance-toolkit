@@ -1,0 +1,121 @@
+{
+  "risk_score": 100.0,
+  "passed": true,
+  "critical_failures": [],
+  "details": [
+    {
+      "name": "business_owner",
+      "category": "documentation",
+      "weight": 1.0,
+      "passed": true,
+      "severity": "high",
+      "message": ""
+    },
+    {
+      "name": "technical_owner",
+      "category": "documentation",
+      "weight": 1.0,
+      "passed": true,
+      "severity": "high",
+      "message": ""
+    },
+    {
+      "name": "intended_use",
+      "category": "documentation",
+      "weight": 0.8,
+      "passed": true,
+      "severity": "medium",
+      "message": ""
+    },
+    {
+      "name": "training_data",
+      "category": "documentation",
+      "weight": 1.2,
+      "passed": true,
+      "severity": "high",
+      "message": ""
+    },
+    {
+      "name": "risk_tier_set",
+      "category": "risk_tier",
+      "weight": 2.0,
+      "passed": true,
+      "severity": "critical",
+      "message": ""
+    },
+    {
+      "name": "oversight_for_high_risk",
+      "category": "risk_tier",
+      "weight": 1.5,
+      "passed": true,
+      "severity": "critical",
+      "message": ""
+    },
+    {
+      "name": "fairness_evidence_elevated_risk",
+      "category": "validation",
+      "weight": 1.8,
+      "passed": true,
+      "severity": "high",
+      "message": ""
+    },
+    {
+      "name": "validation_review_recorded",
+      "category": "validation",
+      "weight": 1.0,
+      "passed": true,
+      "severity": "medium",
+      "message": ""
+    },
+    {
+      "name": "critical_accuracy_documented",
+      "category": "validation",
+      "weight": 1.2,
+      "passed": true,
+      "severity": "high",
+      "message": ""
+    },
+    {
+      "name": "approval_not_rejected",
+      "category": "approval",
+      "weight": 2.0,
+      "passed": true,
+      "severity": "critical",
+      "message": ""
+    },
+    {
+      "name": "approval_granted",
+      "category": "approval",
+      "weight": 1.0,
+      "passed": true,
+      "severity": "medium",
+      "message": ""
+    },
+    {
+      "name": "critical_monitoring_plan",
+      "category": "monitoring",
+      "weight": 1.5,
+      "passed": true,
+      "severity": "high",
+      "message": ""
+    },
+    {
+      "name": "input_psi_tolerance",
+      "category": "monitoring",
+      "weight": 1.2,
+      "passed": true,
+      "severity": "high",
+      "message": ""
+    },
+    {
+      "name": "output_psi_tolerance",
+      "category": "monitoring",
+      "weight": 1.0,
+      "passed": true,
+      "severity": "medium",
+      "message": ""
+    }
+  ],
+  "model_id": "golden-medium-pass",
+  "model_name": "Golden Medium Fixture"
+}

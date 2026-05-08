@@ -1,0 +1,14 @@
+{
+  "model_id": "golden-medium-pass",
+  "model_name": "Golden Medium Fixture",
+  "owner": "fixture@example.com",
+  "business_unit": "QA",
+  "risk_tier": "medium",
+  "approval_status": "approved",
+  "description": "Fixture metadata with narrative exceeding fifty characters for documentation checks.",
+  "training_data_sources": ["fixture_training_v1"],
+  "audit_trail": ["[fixture] seeded for regression golden"],
+  "last_reviewed": "2026-01-02T12:00:00",
+  "monitoring_plan_documented": false,
+  "human_oversight_required": false
+}

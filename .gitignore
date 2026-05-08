@@ -53,9 +53,10 @@ dmypy.json
 .env
 .env.local
 
-# Data (but keep sample registry)
+# Data (but keep sample registry and Chapter 3 demo drift fixtures)
 data/*
 !data/governance_registry.json
+!data/ch03_*
 
 # Logs
 *.log

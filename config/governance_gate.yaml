@@ -1,0 +1,23 @@
+# Deployment gate thresholds (Chapter 3). Tier overrides merge onto defaults.
+# Null max_label_chi2 disables the label drift chi-square gate rule for that resolved config.
+
+defaults:
+  min_score: 80.0
+  max_failed_checks: 3
+  max_label_chi2: null
+
+tier_overrides:
+  low:
+    min_score: 72.0
+    max_failed_checks: 5
+  medium:
+    min_score: 78.0
+    max_failed_checks: 4
+  high:
+    min_score: 85.0
+    max_failed_checks: 2
+    max_label_chi2: 45.0
+  critical:
+    min_score: 88.0
+    max_failed_checks: 1
+    max_label_chi2: 30.0
