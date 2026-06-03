@@ -20,6 +20,14 @@ from .ci_gate import evaluate_gate
 from .gate_policy import GateLimits, load_gate_policy, resolve_gate_limits
 from .risk_reporting import render_html_report, render_markdown_report
 from .adapters.resolver import resolve_metadata
+from .compliance import (
+    ComplianceMapper,
+    ComplianceMonitor,
+    EUAIActRiskTier,
+    assemble_documentation,
+    generate_audit_report,
+    system_context_from_metadata,
+)
 
 __version__ = "0.1.0"
 
@@ -46,4 +54,10 @@ __all__ = [
     "render_markdown_report",
     "render_html_report",
     "resolve_metadata",
+    "ComplianceMapper",
+    "ComplianceMonitor",
+    "EUAIActRiskTier",
+    "assemble_documentation",
+    "generate_audit_report",
+    "system_context_from_metadata",
 ]

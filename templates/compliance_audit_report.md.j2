@@ -1,0 +1,27 @@
+# Compliance audit report: {{ assessment.system }}
+
+- Risk tier: {{ assessment.tier }}
+- Compliance score: {{ assessment.compliance_score }}%
+- Documentation compiled: {{ documentation.compiled_on | default("n/a") }}
+
+## Findings
+
+{% for f in findings %}
+- {{ f.reference }} ({{ f.title }}): {{ f.status }}
+{% if f.missing_controls %}
+  - Missing controls: {{ f.missing_controls | join(", ") }}
+{% endif %}
+{% if f.missing_evidence %}
+  - Missing evidence: {{ f.missing_evidence | join(", ") }}
+{% endif %}
+{% endfor %}
+
+## Remediation actions
+
+{% if not pending %}
+- None. All applicable obligations are satisfied.
+{% else %}
+{% for f in pending %}
+- {{ f.reference }}: implement and evidence {{ (f.missing_controls + f.missing_evidence) | join(", ") }}
+{% endfor %}
+{% endif %}

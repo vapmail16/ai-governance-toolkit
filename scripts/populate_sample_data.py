@@ -33,11 +33,28 @@ def populate_sample_data():
                     "Uses gradient boosting with 47 features including credit history, "
                     "income, and debt-to-income ratio.",
         compliance_tags=["EU_AI_ACT_HIGH", "FAIR_LENDING", "ECOA", "SR_11_7"],
+        regulatory_domain="credit_scoring",
         training_data_sources=["historical_lending_book_v4"],
         human_oversight_required=True,
         monitoring_plan_documented=True,
         held_out_accuracy=0.91,
         fairness_results={"demographic_parity_ratio": 0.93},
+        implemented_controls=[
+            "risk_register",
+            "periodic_risk_review",
+            "data_lineage",
+            "bias_evaluation",
+            "accuracy_evaluation",
+            "robustness_testing",
+        ],
+        available_evidence=[
+            "risk_assessment_report",
+            "review_log",
+            "data_sheet",
+            "bias_report",
+            "evaluation_report",
+            "security_assessment",
+        ],
     )
     credit_model.add_audit_entry("Initial model development completed")
     credit_model.add_audit_entry("Fairness audit passed - no discriminatory bias detected")

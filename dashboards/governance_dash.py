@@ -19,6 +19,7 @@ import pandas as pd
 from governance.registry import GovernanceRegistry
 from governance.schema import RiskTier, ApprovalStatus
 from governance.default_checks import build_default_engine
+from governance.compliance import ComplianceMapper, system_context_from_metadata
 
 
 @st.cache_data(show_spinner=False)
@@ -32,6 +33,20 @@ def evaluate_models_batch(model_ids: tuple, registry_path_str: str, registry_mti
         meta = reg.get_model(mid)
         if meta:
             out[mid] = engine.evaluate(meta)
+    return out
+
+
+@st.cache_data(show_spinner=False)
+def evaluate_compliance_batch(model_ids: tuple, registry_path_str: str, registry_mtime: float) -> dict:
+    """Cached EU AI Act compliance scores keyed by model_id."""
+    del registry_mtime
+    reg = GovernanceRegistry(registry_path=registry_path_str)
+    mapper = ComplianceMapper()
+    out = {}
+    for mid in model_ids:
+        meta = reg.get_model(mid)
+        if meta:
+            out[mid] = mapper.assess(system_context_from_metadata(meta))
     return out
 
 
@@ -155,12 +170,18 @@ def main():
         str(registry.registry_path),
         registry_mtime,
     )
+    compliance_by_id = evaluate_compliance_batch(
+        tuple(m.model_id for m in filtered_models),
+        str(registry.registry_path),
+        registry_mtime,
+    )
 
     # Display models table
     if filtered_models:
         models_data = []
         for model in filtered_models:
             ev = risk_by_id.get(model.model_id, {})
+            comp = compliance_by_id.get(model.model_id, {})
             crit = ev.get("critical_failures") or []
             if crit or ev.get("passed") is False:
                 gate_sig = "🔴"
@@ -179,6 +200,8 @@ def main():
                 "Compliance Tags": ", ".join(model.compliance_tags) if model.compliance_tags else "None",
                 "Risk score": ev.get("risk_score", ""),
                 "Gate": gate_sig,
+                "EU AI Act tier": comp.get("tier", ""),
+                "Compliance %": comp.get("compliance_score", ""),
             })
 
         df = pd.DataFrame(models_data)
@@ -229,6 +252,23 @@ def main():
                         st.write("No audit trail entries")
 
                     st.divider()
+                    st.write("**Chapter 4 — Regulatory compliance (EU AI Act mapping)**")
+                    comp_eval = compliance_by_id.get(selected_model_id, {})
+                    if comp_eval:
+                        cc1, cc2 = st.columns(2)
+                        with cc1:
+                            st.metric("EU AI Act tier", comp_eval.get("tier", "—"))
+                        with cc2:
+                            st.metric("Compliance score", f"{comp_eval.get('compliance_score', '—')}%")
+                        pending = [
+                            f.reference
+                            for f in comp_eval.get("findings", [])
+                            if getattr(f, "status", None) != "satisfied"
+                        ]
+                        if pending:
+                            st.warning("Open obligations: " + ", ".join(pending[:8]))
+
+                    st.divider()
                     st.write("**Chapter 3 — Risk scoring (default checks)**")
                     risk_eval = build_default_engine().evaluate(selected_model)
                     rc1, rc2, rc3 = st.columns(3)
@@ -252,7 +292,7 @@ def main():
 
     # Footer
     st.markdown("---")
-    st.caption("AI Governance Toolkit — Chapters 1–3 (registry, fairness hooks, risk scoring)")
+    st.caption("AI Governance Toolkit — Chapters 1–4 (registry, fairness, risk, compliance)")
 
 
 if __name__ == "__main__":

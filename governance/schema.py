@@ -178,6 +178,31 @@ class GovernanceMetadata(BaseModel):
         description="Reported accuracy on held-out test set when available (0–1)",
     )
 
+    regulatory_domain: Optional[str] = Field(
+        default=None,
+        description="EU AI Act Annex III domain key (e.g. credit_scoring, employment)",
+    )
+    regulatory_practices: List[str] = Field(
+        default_factory=list,
+        description="Practices for EU AI Act classifier (e.g. social_scoring if applicable)",
+    )
+    interacts_with_people: bool = Field(
+        default=False,
+        description="Whether the system interacts directly with people (limited-risk transparency)",
+    )
+    implemented_controls: List[str] = Field(
+        default_factory=list,
+        description="Control identifiers implemented for regulatory crosswalk (Chapter 4)",
+    )
+    available_evidence: List[str] = Field(
+        default_factory=list,
+        description="Evidence artifact identifiers available for regulatory crosswalk (Chapter 4)",
+    )
+    annex_iv_artifacts: List[str] = Field(
+        default_factory=list,
+        description="Annex IV documentation section keys with present artifacts",
+    )
+
     class Config:
         """Pydantic configuration"""
         json_encoders = {

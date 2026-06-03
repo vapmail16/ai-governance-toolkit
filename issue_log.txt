@@ -35,7 +35,13 @@ What went wrong:
 How to avoid next time:
 - Use `path/to/...` placeholders in documentation unless matching fixture files exist under `data/` or `tests/fixtures/`.
 
-2026-05-08 - Chapter 3 gate YAML, χ² label drift, HTML reports, regression goldens
+2026-06-03 - Chapter 4 compliance package layout
+What went wrong:
+- Initial test expected 60% compliance score from the book example, but the registry also includes GDPR Article 22 for high tier (6 obligations, 3 satisfied → 50%).
+How to avoid next time:
+- When extending the requirement registry, update golden expectations or document the new obligation count in test comments.
+- Keep `EUAIActRiskTier` separate from organizational `RiskTier` in `governance/schema.py` to avoid enum collisions.
+
 What went wrong:
 - Nothing blocking; tier gate policy requires PyYAML (`dependencies` in `pyproject.toml`).
 How to avoid next time:

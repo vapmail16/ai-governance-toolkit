@@ -30,10 +30,13 @@ ai-governance-toolkit/
 │   ├── fairness.py / fairness_gate.py / explainability.py   # Ch2
 │   ├── risk_engine.py / default_checks.py                  # Ch3
 │   ├── ci_gate.py / gate_policy.py / risk_reporting.py     # Ch3 gate & reports
+│   ├── compliance/              # Ch4 EU AI Act mapper, audit reports, monitor
 │   ├── adapters/
 │   ├── monitoring/
 │   ├── platforms/
 │   └── templates/               # Ch3 HTML (e.g. risk_report.html.j2)
+├── templates/
+│   └── compliance_audit_report.md.j2
 ├── dashboards/
 │   └── governance_dash.py
 ├── scripts/
@@ -182,8 +185,28 @@ Label-count JSON shape: `{"baseline": {"class_a": 10, "class_b": 90}, "current":
 
 Evidently-style JSON can be flat `{"input_psi": 0.12, "output_psi": 0.08}` or nested under `metrics.dataset_drift.psi` / `metrics.prediction_drift.psi`.
 
-### Chapter 4: Regulatory Compliance
-*Coming soon - EU AI Act mapping, compliance automation*
+### Chapter 4: Regulatory Compliance in AI Deployment
+
+**What you'll build:**
+- **Compliance mapping engine** — EU AI Act tier classifier, requirement registry, gap analysis, `ComplianceMapper`
+- **GDPR Article 22** obligation in registry (high + limited tiers)
+- **Annex IV documentation assembler** and **Markdown audit report** (+ optional Jinja template)
+- **Metadata bridge** — infer controls/evidence from Chapters 1–3 `GovernanceMetadata` fields
+- **Continuous compliance monitor** — stale evidence + open obligation alerts
+- **CLI:** `scripts/compliance_assessment.py`
+
+**Key files:** `governance/compliance/`, `templates/compliance_audit_report.md.j2`
+
+**Try it:**
+```bash
+python scripts/compliance_assessment.py \
+  --model-id credit-scoring-v2.1 \
+  --output-json compliance_assessment.json \
+  --output-report compliance_audit_report.md \
+  --monitor
+```
+
+After `python scripts/populate_sample_data.py`, the credit model includes `regulatory_domain=credit_scoring` and partial controls for a realistic gap demo.
 
 ### Chapter 5: Ethical Controls
 *Coming soon - HITL workflows, ethical validation*
