@@ -28,6 +28,13 @@ from .compliance import (
     generate_audit_report,
     system_context_from_metadata,
 )
+from .ethics import (
+    EthicalValidator,
+    Oversight,
+    oversight_metrics,
+    oversight_mode,
+)
+from .workflow import ReviewStore, build_graph, run_decision_once
 
 __version__ = "0.1.0"
 
@@ -60,4 +67,11 @@ __all__ = [
     "assemble_documentation",
     "generate_audit_report",
     "system_context_from_metadata",
+    "EthicalValidator",
+    "Oversight",
+    "oversight_mode",
+    "oversight_metrics",
+    "ReviewStore",
+    "build_graph",
+    "run_decision_once",
 ]

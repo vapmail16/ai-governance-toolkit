@@ -1,0 +1,7 @@
+{
+  "request_id": "req-review-1",
+  "domain": "credit_scoring",
+  "factors_used": ["income"],
+  "fairness_gap": 0.22,
+  "confidence": 0.61
+}

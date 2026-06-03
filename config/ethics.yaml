@@ -1,0 +1,8 @@
+# Chapter 5 ethical validation and HITL reviewer routing
+review_threshold: 80
+fairness_tolerance: 0.1
+confidence_floor: 0.70
+reviewer_roster:
+  credit_scoring: risk@bank.com
+  hiring: hr-governance@bank.com
+  default: governance@bank.com

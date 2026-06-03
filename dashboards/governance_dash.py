@@ -20,6 +20,7 @@ from governance.registry import GovernanceRegistry
 from governance.schema import RiskTier, ApprovalStatus
 from governance.default_checks import build_default_engine
 from governance.compliance import ComplianceMapper, system_context_from_metadata
+from governance.ethics import EthicalValidator, oversight_mode
 
 
 @st.cache_data(show_spinner=False)
@@ -287,12 +288,35 @@ def main():
                     if failed_names:
                         st.warning("Failed checks: " + ", ".join(failed_names[:12]))
 
+                    st.divider()
+                    st.write("**Chapter 5 — Ethical validation (sample credit decision)**")
+                    sample_decision = {
+                        "domain": "credit_scoring",
+                        "factors_used": ["income"],
+                        "fairness_gap": 0.22,
+                        "confidence": 0.61,
+                    }
+                    ethical = EthicalValidator().evaluate(sample_decision)
+                    ec1, ec2, ec3 = st.columns(3)
+                    with ec1:
+                        st.metric("Ethical score", ethical["score"])
+                    with ec2:
+                        st.metric("Verdict", ethical["verdict"])
+                    with ec3:
+                        tier_label = comp_eval.get("tier") if comp_eval else str(selected_model.risk_tier.value)
+                        st.metric(
+                            "Oversight mode",
+                            oversight_mode(str(tier_label).lower(), ethical["verdict"]).value,
+                        )
+                    if ethical.get("failures"):
+                        st.warning("Failed criteria: " + ", ".join(ethical["failures"]))
+
     else:
         st.info("No models match the selected filters.")
 
     # Footer
     st.markdown("---")
-    st.caption("AI Governance Toolkit — Chapters 1–4 (registry, fairness, risk, compliance)")
+    st.caption("AI Governance Toolkit — Chapters 1–5 (registry, fairness, risk, compliance, ethics)")
 
 
 if __name__ == "__main__":

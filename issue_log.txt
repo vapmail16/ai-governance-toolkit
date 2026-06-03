@@ -46,3 +46,14 @@ What went wrong:
 - Nothing blocking; tier gate policy requires PyYAML (`dependencies` in `pyproject.toml`).
 How to avoid next time:
 - Regenerate `tests/fixtures/ch03/golden_risk_report_medium.json` intentionally whenever default checks change; keep the generator command in team notes or a maintainer script.
+
+2026-06-03 - Chapter 5 ethics and HITL bridge
+What went wrong:
+- Bridge test initially called `ComplianceMapper.map()` (method is `assess()`).
+- `GovernanceMetadata` in tests requires `business_unit` and `RiskTier` enum, not raw strings.
+- Placing `oversight_procedure` in `implemented_controls` did not move EU AI Act Art. 14 from missing to partial; it belongs in `available_evidence`.
+- Compliance score stays 0 while obligations are only partial; assert finding status instead of score delta when testing HITL bridge.
+How to avoid next time:
+- Mirror Ch4 test fixtures when constructing `GovernanceMetadata` in new chapter tests.
+- Split HITL outputs into control IDs vs evidence IDs per `RegulatoryRequirement` in `registry.py`.
+- Prefer `assess()["findings"]` status checks when a change is expected to be partial, not fully satisfied.

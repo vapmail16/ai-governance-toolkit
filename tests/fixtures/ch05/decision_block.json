@@ -1,0 +1,7 @@
+{
+  "request_id": "req-block-1",
+  "domain": "credit_scoring",
+  "factors_used": ["income", "gender"],
+  "fairness_gap": 0.02,
+  "confidence": 0.95
+}

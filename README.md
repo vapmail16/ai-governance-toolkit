@@ -31,6 +31,8 @@ ai-governance-toolkit/
 │   ├── risk_engine.py / default_checks.py                  # Ch3
 │   ├── ci_gate.py / gate_policy.py / risk_reporting.py     # Ch3 gate & reports
 │   ├── compliance/              # Ch4 EU AI Act mapper, audit reports, monitor
+│   ├── ethics/                  # Ch5 criteria, validators, oversight metrics
+│   ├── workflow/                # Ch5 LangGraph HITL decision graph
 │   ├── adapters/
 │   ├── monitoring/
 │   ├── platforms/
@@ -41,17 +43,21 @@ ai-governance-toolkit/
 │   └── governance_dash.py
 ├── scripts/
 │   ├── populate_sample_data.py
-│   ├── risk_assessment.py         # Ch3 assessment CLI
-│   └── run_monitoring_assessment.py  # Ch3 offline drift CLI
+│   ├── risk_assessment.py              # Ch3 assessment CLI
+│   ├── run_monitoring_assessment.py    # Ch3 offline drift CLI
+│   ├── compliance_assessment.py          # Ch4 compliance CLI
+│   └── ethical_decision.py             # Ch5 ethical validation + HITL
 ├── models/
 │   └── config.json               # Sample metadata for CI / demos
 ├── config/
-│   └── governance_gate.yaml       # Ch3 tier-aware deployment thresholds
+│   ├── governance_gate.yaml       # Ch3 tier-aware deployment thresholds
+│   └── ethics.yaml                # Ch5 review threshold and reviewer roster
 ├── data/
 │   ├── governance_registry.json
 │   └── ch03_*                    # Demo drift fixtures (CSV / JSON)
 ├── notebooks/
-│   └── ch03_risk_monitoring.ipynb
+│   ├── ch03_risk_monitoring.ipynb
+│   └── ch05_ethical_hitl.ipynb
 ├── tests/
 └── pyproject.toml
 ```
@@ -208,8 +214,39 @@ python scripts/compliance_assessment.py \
 
 After `python scripts/populate_sample_data.py`, the credit model includes `regulatory_domain=credit_scoring` and partial controls for a realistic gap demo.
 
-### Chapter 5: Ethical Controls
-*Coming soon - HITL workflows, ethical validation*
+### Chapter 5: Ethical Controls and Human Oversight
+
+**What you'll build:**
+- **Ethical validation framework** — weighted criteria (`no_prohibited_factors`, `fairness`, `confidence`) with `allow` / `review` / `block` verdicts
+- **Oversight model selection** — `IN_THE_LOOP`, `ON_THE_LOOP`, `IN_COMMAND` from risk tier + verdict
+- **LangGraph HITL workflow** — validate → human interrupt on `review` → finalize outcomes
+- **Review records & metrics** — immutable `ReviewRecord`, reviewer routing, oversight effectiveness rates
+- **Compliance bridge** — map completed reviews onto EU AI Act Art. 14 controls/evidence for Ch4 reassessment
+- **CLI:** `scripts/ethical_decision.py`
+
+**Key files:** `governance/ethics/`, `governance/workflow/`, `config/ethics.yaml`
+
+**Try it:**
+```bash
+# Evaluate only (no LangGraph)
+python scripts/ethical_decision.py \
+  --decision-json tests/fixtures/ch05/decision_allow.json \
+  --evaluate-only
+
+# Full workflow — review path pauses until resumed
+python scripts/ethical_decision.py \
+  --decision-json tests/fixtures/ch05/decision_review.json \
+  --risk-tier high
+# Note thread_id from output, then:
+python scripts/ethical_decision.py \
+  --decision-json tests/fixtures/ch05/decision_review.json \
+  --resume approve \
+  --thread-id <thread_id> \
+  --record-review \
+  --rationale "Manual fairness check passed"
+```
+
+Golden verdict fixtures live under `tests/fixtures/ch05/`.
 
 ### Chapter 6: AI Observability
 *Coming soon - OpenTelemetry tracing, drift detection*
