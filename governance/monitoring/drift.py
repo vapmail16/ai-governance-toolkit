@@ -55,6 +55,43 @@ def population_stability_index(
     return float(np.sum((curr_dist - base_dist) * np.log(curr_dist / base_dist)))
 
 
+def psi_verdict(psi: float) -> str:
+    """Map PSI to governance action bands (Chapter 6)."""
+    if psi < 0.10:
+        return "stable"
+    if psi < 0.25:
+        return "moderate shift, investigate"
+    return "significant drift, action required"
+
+
+def kolmogorov_smirnov_2samp(
+    baseline: ArrayLike,
+    current: ArrayLike,
+) -> Dict[str, float]:
+    """
+    Two-sample Kolmogorov-Smirnov test without scipy (Chapter 6).
+
+    Returns D statistic and an approximate two-sided p-value.
+    """
+    base = np.sort(np.asarray(baseline, dtype=float))
+    curr = np.sort(np.asarray(current, dtype=float))
+    n, m = len(base), len(curr)
+    if n == 0 or m == 0:
+        return {"ks_statistic": 0.0, "p_value": 1.0}
+    data_all = np.concatenate([base, curr])
+    cdf1 = np.searchsorted(base, data_all, side="right") / n
+    cdf2 = np.searchsorted(curr, data_all, side="right") / m
+    d = float(np.max(np.abs(cdf1 - cdf2)))
+    effective_n = n * m / (n + m)
+    p_value = float(min(1.0, 2.0 * np.exp(-2.0 * effective_n * d * d)))
+    return {"ks_statistic": d, "p_value": p_value}
+
+
+def ks_verdict(p_value: float, alpha: float = 0.05) -> str:
+    """Interpret KS p-value as drift verdict."""
+    return "no_drift" if p_value >= alpha else "drift"
+
+
 def output_prediction_psi(
     baseline_labels: ArrayLike,
     current_labels: ArrayLike,

@@ -57,3 +57,10 @@ How to avoid next time:
 - Mirror Ch4 test fixtures when constructing `GovernanceMetadata` in new chapter tests.
 - Split HITL outputs into control IDs vs evidence IDs per `RegulatoryRequirement` in `registry.py`.
 - Prefer `assess()["findings"]` status checks when a change is expected to be partial, not fully satisfied.
+
+2026-07-03 - Chapter 6 observability package
+What went wrong:
+- Nothing blocking; KS p-value uses an asymptotic approximation (no scipy) — tests assert relative ordering (healthy vs shifted), not exact book p-values.
+How to avoid next time:
+- Keep Ch3 `population_stability_index` as the single PSI implementation; add Ch6 verdict/KS helpers beside it rather than duplicating drift math.
+- Use `InMemorySpanExporter` in tracing tests instead of requiring a live OTLP collector.

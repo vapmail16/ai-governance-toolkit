@@ -2,8 +2,11 @@
 
 from .drift import (
     chi_squared_label_drift,
+    kolmogorov_smirnov_2samp,
+    ks_verdict,
     output_prediction_psi,
     population_stability_index,
+    psi_verdict,
 )
 from .evidently_stub import merge_evidently_metrics_into_metadata
 from .reassessment import (
@@ -15,6 +18,9 @@ from .reassessment import (
 
 __all__ = [
     "population_stability_index",
+    "psi_verdict",
+    "kolmogorov_smirnov_2samp",
+    "ks_verdict",
     "output_prediction_psi",
     "chi_squared_label_drift",
     "merge_evidently_metrics_into_metadata",

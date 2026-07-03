@@ -1,0 +1,19 @@
+rules:
+  - name: drift_psi_high
+    metric: drift_psi
+    op: gt
+    threshold: 0.25
+    severity: critical
+    owner: risk-analytics
+  - name: accuracy_floor
+    metric: accuracy
+    op: lt
+    threshold: 0.80
+    severity: critical
+    owner: model-owner
+  - name: latency_ceiling
+    metric: p95_latency
+    op: gt
+    threshold: 0.30
+    severity: warning
+    owner: platform-sre

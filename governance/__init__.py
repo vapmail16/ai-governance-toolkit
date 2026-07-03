@@ -35,6 +35,14 @@ from .ethics import (
     oversight_mode,
 )
 from .workflow import ReviewStore, build_graph, run_decision_once
+from .observability import (
+    GovernanceMetrics,
+    InferenceTraceContext,
+    build_metrics_snapshot,
+    evaluate_alert_rules,
+    load_alert_rules,
+    traced_prediction,
+)
 
 __version__ = "0.1.0"
 
@@ -74,4 +82,10 @@ __all__ = [
     "ReviewStore",
     "build_graph",
     "run_decision_once",
+    "GovernanceMetrics",
+    "InferenceTraceContext",
+    "build_metrics_snapshot",
+    "evaluate_alert_rules",
+    "load_alert_rules",
+    "traced_prediction",
 ]

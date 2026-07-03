@@ -33,31 +33,36 @@ ai-governance-toolkit/
 │   ├── compliance/              # Ch4 EU AI Act mapper, audit reports, monitor
 │   ├── ethics/                  # Ch5 criteria, validators, oversight metrics
 │   ├── workflow/                # Ch5 LangGraph HITL decision graph
+│   ├── observability/           # Ch6 tracing, Prometheus, alerts, logging
 │   ├── adapters/
-│   ├── monitoring/
+│   ├── monitoring/              # Ch3 offline drift (extended in Ch6 with PSI/KS verdicts)
 │   ├── platforms/
 │   └── templates/               # Ch3 HTML (e.g. risk_report.html.j2)
 ├── templates/
 │   └── compliance_audit_report.md.j2
 ├── dashboards/
-│   └── governance_dash.py
+│   ├── governance_dash.py
+│   └── monitoring_dash.py         # Ch6 observability dashboard
 ├── scripts/
 │   ├── populate_sample_data.py
 │   ├── risk_assessment.py              # Ch3 assessment CLI
 │   ├── run_monitoring_assessment.py    # Ch3 offline drift CLI
-│   ├── compliance_assessment.py          # Ch4 compliance CLI
-│   └── ethical_decision.py             # Ch5 ethical validation + HITL
+│   ├── compliance_assessment.py        # Ch4 compliance CLI
+│   ├── ethical_decision.py             # Ch5 ethical validation + HITL
+│   └── observability_assessment.py     # Ch6 drift snapshot + alerts + Prometheus
 ├── models/
 │   └── config.json               # Sample metadata for CI / demos
 ├── config/
 │   ├── governance_gate.yaml       # Ch3 tier-aware deployment thresholds
-│   └── ethics.yaml                # Ch5 review threshold and reviewer roster
+│   ├── ethics.yaml                # Ch5 review threshold and reviewer roster
+│   └── observability_alerts.yaml  # Ch6 governance alert rules
 ├── data/
 │   ├── governance_registry.json
 │   └── ch03_*                    # Demo drift fixtures (CSV / JSON)
 ├── notebooks/
 │   ├── ch03_risk_monitoring.ipynb
-│   └── ch05_ethical_hitl.ipynb
+│   ├── ch05_ethical_hitl.ipynb
+│   └── ch06_observability_monitoring.ipynb
 ├── tests/
 └── pyproject.toml
 ```
@@ -248,8 +253,33 @@ python scripts/ethical_decision.py \
 
 Golden verdict fixtures live under `tests/fixtures/ch05/`.
 
-### Chapter 6: AI Observability
-*Coming soon - OpenTelemetry tracing, drift detection*
+### Chapter 6: AI Observability and Monitoring
+
+**What you'll build:**
+- **OpenTelemetry tracing** — `traced_prediction()` with model identity, risk tier, owner, and confidence on each span
+- **Drift detection** — PSI verdict bands + Kolmogorov-Smirnov test (numpy-only, no scipy) extending Ch3 drift
+- **Prometheus metrics** — `GovernanceMetrics` counter/gauge/histogram with text exposition
+- **Governance alerts** — YAML rules with owner routing (`evaluate_alert_rules`)
+- **Structured logging** — JSONL prediction logs with trace IDs and field redaction
+- **Streamlit monitor** — `dashboards/monitoring_dash.py`
+- **CLI:** `scripts/observability_assessment.py`
+
+**Key files:** `governance/observability/`, `config/observability_alerts.yaml`
+
+**Try it:**
+```bash
+python scripts/observability_assessment.py \
+  --baseline-csv data/ch03_baseline_features.csv \
+  --current-csv data/ch03_current_features.csv \
+  --feature-column score \
+  --accuracy 0.78 \
+  --latencies 0.1,0.12,0.31 \
+  --prometheus-output metrics.prom
+
+streamlit run dashboards/monitoring_dash.py
+```
+
+Ch3 offline drift (`run_monitoring_assessment.py`) and Ch6 runtime observability share the same PSI implementation in `governance/monitoring/drift.py`.
 
 ### Chapter 7: Governing Agentic AI
 *Coming soon - LangGraph agents, guardrails, multi-agent governance*
