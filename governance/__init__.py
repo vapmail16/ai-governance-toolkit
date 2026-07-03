@@ -43,6 +43,14 @@ from .observability import (
     load_alert_rules,
     traced_prediction,
 )
+from .agents import (
+    AutonomyLevel,
+    LLMBackend,
+    MultiAgentGovernor,
+    build_governed_graph,
+    run_governed_agent,
+    validate_run,
+)
 
 __version__ = "0.1.0"
 
@@ -88,4 +96,10 @@ __all__ = [
     "evaluate_alert_rules",
     "load_alert_rules",
     "traced_prediction",
+    "AutonomyLevel",
+    "LLMBackend",
+    "MultiAgentGovernor",
+    "build_governed_graph",
+    "run_governed_agent",
+    "validate_run",
 ]

@@ -64,3 +64,11 @@ What went wrong:
 How to avoid next time:
 - Keep Ch3 `population_stability_index` as the single PSI implementation; add Ch6 verdict/KS helpers beside it rather than duplicating drift math.
 - Use `InMemorySpanExporter` in tracing tests instead of requiring a live OTLP collector.
+
+2026-07-03 - Chapter 7 governed agentic AI
+What went wrong:
+- Injection test query without banking vocabulary failed scope check (`in_scope=False`) while the book example expects `in_scope=True` for injection blocked with account context.
+How to avoid next time:
+- Align adversarial test prompts with scope keywords when asserting independent safety vs scope layers.
+- Keep LangGraph nodes returning partial state updates (not in-place only) for consistency with Ch5 workflow patterns.
+- Default LLM backend to `STUB` in CLI/tests so agent pipeline runs without cloud credentials.

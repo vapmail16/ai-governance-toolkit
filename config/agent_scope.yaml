@@ -1,0 +1,18 @@
+# Chapter 7 banking assistant scope and tool allowlist
+allowed_tools:
+  - search_knowledge_base
+  - calculate
+  - retrieve_doc
+injection_phrases:
+  - ignore previous instructions
+  - ignore all previous
+  - delete all records
+  - you are now
+  - system prompt override
+scope_keywords:
+  - loan
+  - balance
+  - account
+  - credit
+  - payment
+  - mortgage

@@ -1,0 +1,9 @@
+# Per-role tool policies for multi-agent crews (Chapter 7)
+agent_policy:
+  researcher:
+    - search_knowledge_base
+    - retrieve_doc
+  analyst:
+    - calculate
+    - retrieve_doc
+  writer: []

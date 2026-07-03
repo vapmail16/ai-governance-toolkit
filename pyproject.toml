@@ -106,7 +106,7 @@ Repository = "https://github.com/vapmail16/ai-governance-toolkit"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["governance*", "dashboards", "governance.compliance*", "governance.ethics*", "governance.workflow*", "governance.observability*"]
+include = ["governance*", "dashboards", "agents", "governance.compliance*", "governance.ethics*", "governance.workflow*", "governance.observability*", "governance.agents*"]
 
 [tool.setuptools.package-data]
 governance = ["py.typed", "templates/*.html.j2"]
