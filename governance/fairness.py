@@ -72,13 +72,14 @@ def run_fairness_analysis(
     y_pred: Sequence[int],
     sensitive_features: Sequence[Any],
     metadata: GovernanceMetadata,
+    dpd_threshold: float = DPD_THRESHOLD,
+    eod_threshold: float = EOD_THRESHOLD,
 ) -> Dict[str, Any]:
     """
     Calculate DPD, EOD, per-group accuracy, and violation flag.
 
-    Governance threshold:
-    - DPD > 0.1 is a violation
-    - EOD > 0.1 is a violation
+    Thresholds default to 0.1, a common financial services starting point;
+    pass the values set by the model's risk tier and governance policy.
     """
     _ensure_same_length(y_true, y_pred, sensitive_features)
 
@@ -139,8 +140,8 @@ def run_fairness_analysis(
         "equalized_odds_difference": round(float(eod), 4),
         "by_group_accuracy": by_group_accuracy,
         "overall_accuracy": round(float(overall_accuracy), 4),
-        "fairness_violation": abs(dpd) > DPD_THRESHOLD or abs(eod) > EOD_THRESHOLD,
-        "metric_thresholds": {"dpd": DPD_THRESHOLD, "eod": EOD_THRESHOLD},
+        "fairness_violation": abs(dpd) > dpd_threshold or abs(eod) > eod_threshold,
+        "metric_thresholds": {"dpd": dpd_threshold, "eod": eod_threshold},
         "calculation_backend": backend,
     }
 
@@ -156,18 +157,21 @@ def run_fairness_analysis(
 
 def run_disparate_impact_analysis(
     df: Any,
-    label_col: str,
+    prediction_col: str,
     protected_col: str,
     privileged_val: Any,
     metadata: GovernanceMetadata,
+    di_threshold: float = DI_THRESHOLD,
 ) -> Dict[str, Any]:
     """
-    Calculate disparate impact ratio.
+    Calculate disparate impact on the model's predictions.
 
-    DI = P(favorable|unprivileged) / P(favorable|privileged)
-    Governance threshold:
-    - DI < 0.8 is a violation
+    DI = P(favorable prediction|unprivileged) / P(favorable prediction|privileged)
+    Pass the column holding the model's predictions, not historical outcomes,
+    so the ratio reflects the model itself. The 0.8 default follows the
+    four-fifths rule from US employment guidance.
     """
+    label_col = prediction_col
     if label_col not in df.columns or protected_col not in df.columns:
         raise ValueError("Dataframe must contain label and protected columns")
 
@@ -209,8 +213,8 @@ def run_disparate_impact_analysis(
 
     result = {
         "disparate_impact": round(float(di), 4),
-        "di_violation": di < DI_THRESHOLD,
-        "di_threshold": DI_THRESHOLD,
+        "di_violation": bool(di < di_threshold),
+        "di_threshold": di_threshold,
         "calculation_backend": backend,
     }
 

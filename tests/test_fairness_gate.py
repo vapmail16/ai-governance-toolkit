@@ -2,6 +2,8 @@
 Tests for Chapter 2 fairness gate workflow.
 """
 
+import pandas as pd
+
 from governance.fairness_gate import evaluate_fairness_gate
 from governance.schema import ApprovalStatus, GovernanceMetadata, RiskTier
 
@@ -41,7 +43,7 @@ def test_fairness_gate_passes_when_all_checks_pass(monkeypatch) -> None:
         X_test=[[0.1], [0.2]],
         y_test=[1, 1],
         sensitive_features=[0, 1],
-        df_test=None,
+        df_test=pd.DataFrame({"gender": [0, 1], "loan_approved": [0, 1]}),
         metadata=metadata,
     )
 
@@ -70,10 +72,37 @@ def test_fairness_gate_blocks_when_any_check_fails(monkeypatch) -> None:
         X_test=[[0.1], [0.2]],
         y_test=[1, 1],
         sensitive_features=[0, 1],
-        df_test=None,
+        df_test=pd.DataFrame({"gender": [0, 1], "loan_approved": [0, 1]}),
         metadata=metadata,
     )
 
     assert gate_passed is False
     assert metadata.approval_status == ApprovalStatus.UNDER_REVIEW
     assert any("Fairness gate FAILED" in entry for entry in metadata.audit_trail)
+
+
+def test_disparate_impact_uses_model_predictions(monkeypatch) -> None:
+    metadata = _metadata()
+    seen = {}
+
+    def fake_di(df, prediction_col, **kwargs):  # noqa: ANN001, ANN003
+        seen["column"] = prediction_col
+        seen["values"] = list(df[prediction_col])
+        return {"di_violation": False}
+
+    monkeypatch.setattr(
+        "governance.fairness_gate.run_fairness_analysis",
+        lambda *a, **k: {"fairness_violation": False},
+    )
+    monkeypatch.setattr("governance.fairness_gate.run_disparate_impact_analysis", fake_di)
+
+    evaluate_fairness_gate(
+        model=DummyModel(),
+        X_test=[[0.1], [0.2]],
+        y_test=[0, 0],
+        sensitive_features=[0, 1],
+        df_test=pd.DataFrame({"gender": [0, 1], "loan_approved": [0, 0]}),
+        metadata=metadata,
+    )
+
+    assert seen == {"column": "predicted_approval", "values": [1, 1]}

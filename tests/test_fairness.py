@@ -69,7 +69,7 @@ def test_run_disparate_impact_analysis_threshold_boundary_not_violation() -> Non
 
     result = run_disparate_impact_analysis(
         df=df,
-        label_col="loan_approved",
+        prediction_col="loan_approved",
         protected_col="gender",
         privileged_val=1,
         metadata=metadata,

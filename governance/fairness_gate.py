@@ -32,9 +32,11 @@ def evaluate_fairness_gate(
         metadata=metadata,
     )
 
+    # Disparate impact on the model's predictions, not historical outcomes.
+    df_scored = df_test.assign(predicted_approval=y_pred)
     di_result = run_disparate_impact_analysis(
-        df=df_test,
-        label_col="loan_approved",
+        df=df_scored,
+        prediction_col="predicted_approval",
         protected_col="gender",
         privileged_val=1,
         metadata=metadata,

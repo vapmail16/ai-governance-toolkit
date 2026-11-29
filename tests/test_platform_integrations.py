@@ -2,6 +2,8 @@
 Tests for Chapter 2 platform integration adapters.
 """
 
+from types import SimpleNamespace
+
 from governance.platforms.azure_rai import retrieve_azure_rai_scorecard
 from governance.platforms.clarify_fairness import run_clarify_pre_training_bias
 from governance.platforms.watsonx_fairness import configure_watsonx_fairness_monitor
@@ -18,49 +20,45 @@ def _metadata() -> GovernanceMetadata:
     )
 
 
-class _FakeFairnessMonitoring:
+class _FakeMonitorInstances:
     def __init__(self) -> None:
-        self.last_config = None
+        self.kwargs = None
 
-    def enable(self, **kwargs) -> None:  # noqa: ANN003
-        self.last_config = kwargs
-
-
-class _FakeSubscription:
-    def __init__(self) -> None:
-        self.fairness_monitoring = _FakeFairnessMonitoring()
-
-
-class _FakeSubscriptionsAPI:
-    def __init__(self, subscription: _FakeSubscription) -> None:
-        self.subscription = subscription
-
-    def get(self, subscription_id: str) -> _FakeSubscription:  # noqa: ARG002
-        return self.subscription
+    def create(self, **kwargs):  # noqa: ANN003
+        self.kwargs = kwargs
+        monitor = SimpleNamespace(metadata=SimpleNamespace(id="mon-123"))
+        return SimpleNamespace(result=monitor)
 
 
 class _FakeWatsonxClient:
-    def __init__(self, subscription: _FakeSubscription) -> None:
-        self.subscriptions = _FakeSubscriptionsAPI(subscription)
+    def __init__(self) -> None:
+        self.monitor_instances = _FakeMonitorInstances()
+        self.monitor_definitions = SimpleNamespace(
+            MONITORS=SimpleNamespace(FAIRNESS=SimpleNamespace(ID="fairness"))
+        )
 
 
 def test_configure_watsonx_fairness_monitor_updates_audit_trail() -> None:
     metadata = _metadata()
-    subscription = _FakeSubscription()
-    client = _FakeWatsonxClient(subscription)
+    client = _FakeWatsonxClient()
 
-    configured_subscription = configure_watsonx_fairness_monitor(
+    monitor = configure_watsonx_fairness_monitor(
+        api_key="key",
         wos_url="https://example.com",
         wos_id="instance-id",
+        data_mart_id="dm-1",
         subscription_id="sub-123",
         metadata=metadata,
         client=client,
     )
 
-    assert configured_subscription is subscription
-    assert subscription.fairness_monitoring.last_config["enabled"] is True
+    kwargs = client.monitor_instances.kwargs
+    assert monitor.metadata.id == "mon-123"
+    assert kwargs["monitor_definition_id"] == "fairness"
+    assert kwargs["data_mart_id"] == "dm-1"
+    assert kwargs["parameters"]["favourable_class"] == ["approved"]
     assert any(
-        "watsonx.governance fairness monitor configured" in entry
+        "watsonx.governance fairness monitor created: mon-123" in entry
         for entry in metadata.audit_trail
     )
 
