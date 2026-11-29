@@ -193,6 +193,7 @@ streamlit run dashboards/governance_dash.py
 - `models/config.json`, `.github/workflows/governance-gate.yml`
 - `governance/metadata.py` and the book's platform adapters: `governance/adapters/watsonx_adapter.py`, `azure_adapter.py`, `sagemaker_adapter.py`, `vertex_adapter.py`, `oss_adapter.py` (install the matching extra, for example `pip install -e ".[watsonx]"`)
 - `governance/reporting/` (Markdown risk report), `examples/gate_policy_demo.py`
+- `governance/validation.py` - independent validation with effective challenge (`python -m governance.validation`)
 
 **Try it (risk assessment + tier gate + HTML):**
 ```bash
@@ -282,6 +283,8 @@ Golden verdict fixtures live under `tests/fixtures/ch05/`.
 
 ### Chapter 6: AI Observability and Monitoring
 
+**LLM and agent tracing:** `python -m governance.observability.genai_tracing` emits OpenTelemetry GenAI spans (`invoke_agent`, `execute_tool`, `chat`); `config/otel-collector-genai.yaml` redacts card numbers and emails in the collector.
+
 **What you'll build:**
 - **OpenTelemetry tracing** — `traced_prediction()` with model identity, risk tier, owner, and confidence on each span
 - **Drift detection** — PSI verdict bands + Kolmogorov-Smirnov test (numpy-only, no scipy) extending Ch3 drift
@@ -309,6 +312,8 @@ streamlit run dashboards/monitoring_dash.py
 Ch3 offline drift (`run_monitoring_assessment.py`) and Ch6 runtime observability share the same PSI implementation in `governance/monitoring/drift.py`.
 
 ### Chapter 7: Governing Agentic AI Systems
+
+**Agentic risk tiering:** `python -m governance.agents.tiering` starts from the use-case tier and uplifts on autonomy, action space, reversibility, access, external exposure, and composition.
 
 **What you'll build:**
 - **Input guardrails** — prompt-injection safety + scope boundary checks (independent layers)

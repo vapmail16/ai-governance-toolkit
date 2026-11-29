@@ -1,0 +1,28 @@
+# OpenTelemetry Collector for GenAI telemetry (Chapter 6).
+# Requires the contrib distribution (otelcol-contrib) for the redaction processor.
+receivers:
+  otlp:
+    protocols:
+      grpc: {}
+      http: {}
+processors:
+  redaction:
+    allow_all_keys: true
+    blocked_values:
+      - "[0-9]{4}[- ]?[0-9]{4}[- ]?[0-9]{4}[- ]?[0-9]{4}"   # card numbers
+      - "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"  # email addresses
+    summary: info
+  batch: {}
+exporters:
+  otlphttp:
+    endpoint: https://observability.example.internal:4318
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [redaction, batch]
+      exporters: [otlphttp]
+    logs:
+      receivers: [otlp]
+      processors: [redaction, batch]
+      exporters: [otlphttp]
