@@ -21,6 +21,7 @@ from governance.ethics import (  # noqa: E402
     record_review,
     validator_from_config,
 )
+from governance.compliance.requirements import EUAIActRiskTier  # noqa: E402
 from governance.workflow.graph import build_graph  # noqa: E402
 from governance.workflow.review_store import ReviewStore  # noqa: E402
 
@@ -57,7 +58,7 @@ def main() -> int:
     ethics_cfg = load_ethics_config(cfg_path)
     validator = validator_from_config(cfg_path)
     evaluation = validator.evaluate(decision)
-    oversight = oversight_mode(args.risk_tier, evaluation["verdict"])
+    oversight = oversight_mode(EUAIActRiskTier(args.risk_tier.lower()), evaluation["verdict"])
     roster = ethics_cfg.get("reviewer_roster", {})
     reviewer = args.reviewer or assign_reviewer(decision, roster)
 

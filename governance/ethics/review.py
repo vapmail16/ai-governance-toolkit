@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict
 
 
-@dataclass
+@dataclass(frozen=True)
 class ReviewRecord:
     request_id: str
     score: int

@@ -1,5 +1,7 @@
 """Tests for Chapter 5 ethical validation and oversight selection."""
 
+from governance.compliance.requirements import EUAIActRiskTier
+
 from pathlib import Path
 
 import pytest
@@ -50,19 +52,36 @@ def test_ethical_validator_block():
 
 
 def test_oversight_mode_high_risk():
-    assert oversight_mode("high", "allow") == Oversight.IN_THE_LOOP
+    assert oversight_mode(EUAIActRiskTier.HIGH, "allow") == Oversight.IN_THE_LOOP
 
 
 def test_oversight_mode_review_verdict():
-    assert oversight_mode("medium", "review") == Oversight.IN_THE_LOOP
+    assert oversight_mode(EUAIActRiskTier.MINIMAL, "review") == Oversight.IN_THE_LOOP
 
 
 def test_oversight_mode_limited():
-    assert oversight_mode("limited", "allow") == Oversight.ON_THE_LOOP
+    assert oversight_mode(EUAIActRiskTier.LIMITED, "allow") == Oversight.ON_THE_LOOP
 
 
-def test_oversight_mode_low():
-    assert oversight_mode("low", "allow") == Oversight.IN_COMMAND
+def test_oversight_mode_minimal_allow_only():
+    assert oversight_mode(EUAIActRiskTier.MINIMAL, "allow") == Oversight.IN_COMMAND
+    assert oversight_mode(EUAIActRiskTier.MINIMAL, "unknown") == Oversight.IN_THE_LOOP
+
+
+def test_oversight_mode_rejects_unknown_and_prohibited():
+    import pytest
+    for bad in ("high", "medium", None, EUAIActRiskTier.PROHIBITED):
+        with pytest.raises(ValueError):
+            oversight_mode(bad, "allow")
+
+
+def test_review_record_is_immutable():
+    import dataclasses
+    import pytest
+    from governance.ethics.review import record_review
+    rec = record_review("r1", 72, "review", "risk@bank.com", "approve", "ok")
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        rec.action = "reject"
 
 
 def test_assign_reviewer_by_domain():
