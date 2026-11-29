@@ -99,3 +99,17 @@ def test_check_result_is_dataclass_fields():
     )
     assert r.name == "n"
     assert r.message == "ok"
+
+
+def test_risk_check_rejects_bad_configuration():
+    import pytest
+    from governance.risk_engine import RiskCheck
+
+    ok = lambda m: True  # noqa: E731
+    for kwargs in ({"weight": 0}, {"weight": -1}, {"weight": float("inf")},
+                   {"weight": "2"}, {"weight": True}, {"severity": "urgent"}):
+        with pytest.raises(ValueError):
+            RiskCheck("c", "d", ok, **kwargs)
+    with pytest.raises(ValueError):
+        RiskCheck("c", "d", None)
+    RiskCheck("c", "d", ok)  # valid defaults pass

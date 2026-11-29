@@ -1,23 +1,30 @@
 # Deployment gate thresholds (Chapter 3). Tier overrides merge onto defaults.
+# min_score: score needed to PASS; review_score: below it the model is BLOCKED;
+# between the two the decision is REVIEW_REQUIRED (named reviewer signs off).
 # Null max_label_chi2 disables the label drift chi-square gate rule for that resolved config.
 
 defaults:
   min_score: 80.0
+  review_score: 60.0
   max_failed_checks: 3
   max_label_chi2: null
 
 tier_overrides:
   low:
-    min_score: 72.0
-    max_failed_checks: 5
-  medium:
-    min_score: 78.0
+    min_score: 75.0
+    review_score: 60.0
     max_failed_checks: 4
+  medium:
+    min_score: 80.0
+    review_score: 60.0
+    max_failed_checks: 3
   high:
     min_score: 85.0
-    max_failed_checks: 2
+    review_score: 70.0
+    max_failed_checks: 1
     max_label_chi2: 45.0
   critical:
-    min_score: 88.0
-    max_failed_checks: 1
+    min_score: 90.0
+    review_score: 75.0
+    max_failed_checks: 0
     max_label_chi2: 30.0

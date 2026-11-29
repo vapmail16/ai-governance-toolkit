@@ -75,6 +75,9 @@ def test_factsheet_facts_source_uses_facts_client():
     assert seen == {"model_id": "m-42", "container_type": "space", "container_id": "sp-1"}
 
 
-def test_empty_factsheet_is_safe():
+def test_unclassified_factsheet_is_refused():
+    from governance.adapters.mappings import UnclassifiedModelError
+
     adapter = WatsonxComplianceAdapter(lambda _id: None)
-    assert adapter.fetch_controls("unknown") == set()
+    with pytest.raises(UnclassifiedModelError):
+        adapter.fetch_controls("unknown")

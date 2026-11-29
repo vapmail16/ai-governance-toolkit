@@ -16,7 +16,7 @@ if str(_REPO_ROOT) not in sys.path:
 from governance.adapters.resolver import resolve_metadata  # noqa: E402
 from governance.ci_gate import evaluate_gate  # noqa: E402
 from governance.default_checks import build_default_engine  # noqa: E402
-from governance.gate_policy import load_gate_policy, resolve_gate_limits  # noqa: E402
+from governance.gate_policy import gate_decision, load_gate_policy, resolve_gate_limits  # noqa: E402
 from governance.risk_reporting import render_html_report, render_markdown_report  # noqa: E402
 
 
@@ -81,6 +81,8 @@ def main() -> int:
     report = engine.evaluate(metadata)
     report["model_id"] = metadata.model_id
     report["model_name"] = metadata.model_name
+    tier = metadata.risk_tier
+    report["risk_tier"] = tier.value if hasattr(tier, "value") else str(tier)
     report["markdown_report"] = render_markdown_report(report)
     if args.html_output:
         Path(args.html_output).parent.mkdir(parents=True, exist_ok=True)
@@ -108,6 +110,11 @@ def main() -> int:
                 max_failed_checks=limits.max_failed_checks,
                 max_label_chi2=limits.max_label_chi2,
             )
+            decision = gate_decision(report, report["risk_tier"], policy)
+            print(f"Governance gate decision: {decision}")
+            if decision != "PASS":
+                ok = False
+                reasons.append(f"tier policy decision is {decision}")
         else:
             ok, reasons = evaluate_gate(
                 report,

@@ -4,8 +4,12 @@ Risk scoring engine (Chapter 3).
 Rules-based, pluggable weighted checks produce an auditable composite score.
 """
 
+import math
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List
+
+
+VALID_SEVERITIES = {"critical", "high", "medium", "low"}
 
 
 @dataclass
@@ -18,6 +22,20 @@ class RiskCheck:
     weight: float = 1.0
     category: str = "general"
     severity: str = "medium"
+
+    def __post_init__(self) -> None:
+        # Reject configurations that would distort the composite score.
+        if (
+            isinstance(self.weight, bool)
+            or not isinstance(self.weight, (int, float))
+            or not math.isfinite(self.weight)
+            or self.weight <= 0
+        ):
+            raise ValueError(f"{self.name}: weight must be a positive number")
+        if self.severity not in VALID_SEVERITIES:
+            raise ValueError(f"{self.name}: unknown severity {self.severity!r}")
+        if not self.category or not callable(self.check_fn):
+            raise ValueError(f"{self.name}: category and callable check_fn required")
 
 
 @dataclass

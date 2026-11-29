@@ -85,3 +85,12 @@ def test_from_sagemaker_model_package_minimal():
 def test_mlflow_stage_mapping():
     assert approval_from_mlflow_stage("Production") == ApprovalStatus.APPROVED
     assert approval_from_mlflow_stage("Staging") == ApprovalStatus.UNDER_REVIEW
+
+
+def test_missing_risk_tier_is_never_defaulted():
+    import pytest
+    from governance.adapters.mappings import UnclassifiedModelError, _risk_tier_from_value
+
+    for raw in (None, "", "unknown"):
+        with pytest.raises(UnclassifiedModelError):
+            _risk_tier_from_value(raw)

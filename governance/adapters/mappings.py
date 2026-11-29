@@ -11,13 +11,25 @@ from typing import Any, Dict, List, Mapping, Optional
 from governance.schema import ApprovalStatus, GovernanceMetadata, RiskTier
 
 
-def _risk_tier_from_value(raw: Any, default: RiskTier = RiskTier.MEDIUM) -> RiskTier:
+class UnclassifiedModelError(ValueError):
+    """Raised when a platform record carries no valid risk tier."""
+
+
+def _risk_tier_from_value(raw: Any) -> RiskTier:
+    """Map a platform risk tier; never default a missing one.
+
+    A default such as medium would make an unclassified model look
+    classified and slip past the critical risk_tier_set check. The model
+    is refused instead and goes back for classification.
+    """
     if isinstance(raw, RiskTier):
         return raw
     try:
-        return RiskTier(str(raw).lower())
+        return RiskTier(str(raw).lower().strip())
     except ValueError:
-        return default
+        raise UnclassifiedModelError(
+            f"Risk tier not classified (got {raw!r}); route the model to classification"
+        ) from None
 
 
 def _approval_from_value(raw: Any, default: ApprovalStatus = ApprovalStatus.PENDING) -> ApprovalStatus:
