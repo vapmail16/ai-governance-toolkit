@@ -9,7 +9,7 @@ The schema enforces data validation and provides a structured, machine-readable
 format for tracking AI models throughout their lifecycle.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
@@ -30,6 +30,11 @@ class RiskTier(str, Enum):
     CRITICAL = "critical"
 
 
+def utc_now() -> datetime:
+    """Timezone-aware UTC timestamp, so audit records compare across regions."""
+    return datetime.now(timezone.utc)
+
+
 class ApprovalStatus(str, Enum):
     """
     Approval workflow states for AI models.
@@ -43,6 +48,16 @@ class ApprovalStatus(str, Enum):
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
     REJECTED = "rejected"
+
+
+# Approval is reachable only from under_review, so no model skips review.
+# A rejected model returns to pending for remediation and resubmission.
+ALLOWED_TRANSITIONS = {
+    ApprovalStatus.PENDING: {ApprovalStatus.UNDER_REVIEW},
+    ApprovalStatus.UNDER_REVIEW: {ApprovalStatus.APPROVED, ApprovalStatus.REJECTED},
+    ApprovalStatus.REJECTED: {ApprovalStatus.PENDING},
+    ApprovalStatus.APPROVED: {ApprovalStatus.UNDER_REVIEW},
+}
 
 
 class GovernanceMetadata(BaseModel):
@@ -101,7 +116,7 @@ class GovernanceMetadata(BaseModel):
     )
 
     created_at: datetime = Field(
-        default_factory=datetime.now,
+        default_factory=utc_now,
         description="Timestamp when model was first registered"
     )
 
@@ -222,27 +237,50 @@ class GovernanceMetadata(BaseModel):
 
     def add_audit_entry(self, entry: str) -> None:
         """
-        Add an entry to the audit trail with timestamp.
+        Add an entry to the audit trail with a UTC timestamp.
 
         Args:
             entry: Description of the governance event
         """
-        timestamp = datetime.now().isoformat()
-        self.audit_trail.append(f"[{timestamp}] {entry}")
+        self.audit_trail.append(f"[{utc_now().isoformat()}] {entry}")
 
     def mark_reviewed(self) -> None:
         """Update last_reviewed timestamp and add audit entry."""
-        self.last_reviewed = datetime.now()
+        self.last_reviewed = utc_now()
         self.add_audit_entry("Governance review completed")
+
+    def _transition(self, target: ApprovalStatus, actor: str) -> None:
+        """Move to ``target`` if ALLOWED_TRANSITIONS permits it; actor is required."""
+        if not actor or not actor.strip():
+            raise ValueError("An accountable person is required")
+        current = ApprovalStatus(self.approval_status)
+        if target not in ALLOWED_TRANSITIONS[current]:
+            raise ValueError(f"Cannot move from {current.value} to {target.value}")
+        self.approval_status = target
+
+    def submit_for_review(self, submitter: str) -> None:
+        """Send the model to governance review (pending -> under_review)."""
+        self._transition(ApprovalStatus.UNDER_REVIEW, submitter)
+        self.add_audit_entry(f"Submitted for review by {submitter}")
+
+    def resubmit(self, submitter: str) -> None:
+        """Return a rejected model to pending after remediation."""
+        self._transition(ApprovalStatus.PENDING, submitter)
+        self.add_audit_entry(f"Returned to pending for remediation by {submitter}")
 
     def approve(self, approver: str) -> None:
         """
         Approve the model for deployment.
 
+        Requires under_review status and an approver who is not the owner
+        (separation of duties).
+
         Args:
             approver: Name or identifier of the person approving
         """
-        self.approval_status = ApprovalStatus.APPROVED
+        if approver and approver.strip().lower() == self.owner.strip().lower():
+            raise ValueError("The model owner cannot approve their own model")
+        self._transition(ApprovalStatus.APPROVED, approver)
         self.mark_reviewed()
         self.add_audit_entry(f"Approved by {approver}")
 
@@ -252,8 +290,10 @@ class GovernanceMetadata(BaseModel):
 
         Args:
             reviewer: Name or identifier of the person rejecting
-            reason: Explanation for rejection
+            reason: Explanation for rejection (required)
         """
-        self.approval_status = ApprovalStatus.REJECTED
+        if not reason or not reason.strip():
+            raise ValueError("A rejection reason is required")
+        self._transition(ApprovalStatus.REJECTED, reviewer)
         self.mark_reviewed()
         self.add_audit_entry(f"Rejected by {reviewer}: {reason}")

@@ -28,7 +28,6 @@ def populate_sample_data():
         owner="sarah.johnson@company.com",
         business_unit="Consumer Lending",
         risk_tier=RiskTier.CRITICAL,
-        approval_status=ApprovalStatus.APPROVED,
         description="Machine learning model for automated consumer credit decisions. "
                     "Uses gradient boosting with 47 features including credit history, "
                     "income, and debt-to-income ratio.",
@@ -58,6 +57,7 @@ def populate_sample_data():
     )
     credit_model.add_audit_entry("Initial model development completed")
     credit_model.add_audit_entry("Fairness audit passed - no discriminatory bias detected")
+    credit_model.submit_for_review(credit_model.owner)
     credit_model.approve("Risk Management Committee")
 
     try:
@@ -73,7 +73,6 @@ def populate_sample_data():
         owner="michael.chen@company.com",
         business_unit="Risk Operations",
         risk_tier=RiskTier.HIGH,
-        approval_status=ApprovalStatus.APPROVED,
         description="Real-time transaction fraud detection using ensemble methods. "
                     "Processes 50K+ transactions per second with sub-100ms latency.",
         compliance_tags=["PCI_DSS", "GDPR"],
@@ -83,6 +82,7 @@ def populate_sample_data():
     )
     fraud_model.add_audit_entry("Model training completed on 6 months historical data")
     fraud_model.add_audit_entry("A/B testing showed 23% improvement in fraud detection")
+    fraud_model.submit_for_review(fraud_model.owner)
     fraud_model.approve("Security Operations Lead")
 
     try:
@@ -120,13 +120,13 @@ def populate_sample_data():
         owner="david.kim@company.com",
         business_unit="Customer Service",
         risk_tier=RiskTier.LOW,
-        approval_status=ApprovalStatus.APPROVED,
         description="Classifies customer service inquiries into 25 intent categories. "
                     "Routes conversations to appropriate teams or provides automated responses.",
         compliance_tags=["GDPR"],
         training_data_sources=["intent_logs_redacted"],
     )
     chatbot_model.add_audit_entry("Intent classification accuracy: 94.2%")
+    chatbot_model.submit_for_review(chatbot_model.owner)
     chatbot_model.approve("Customer Service Director")
 
     try:
@@ -142,7 +142,6 @@ def populate_sample_data():
         owner="lisa.martinez@company.com",
         business_unit="E-commerce",
         risk_tier=RiskTier.MEDIUM,
-        approval_status=ApprovalStatus.APPROVED,
         description="Collaborative filtering and content-based recommendation system. "
                     "Personalizes product suggestions based on browsing and purchase history.",
         compliance_tags=["GDPR", "CCPA"],
@@ -150,6 +149,7 @@ def populate_sample_data():
     )
     recommendation_model.add_audit_entry("A/B test results: 18% increase in conversion rate")
     recommendation_model.add_audit_entry("Bias audit: No significant demographic skew detected")
+    recommendation_model.submit_for_review(recommendation_model.owner)
     recommendation_model.approve("E-commerce Product Lead")
 
     try:
@@ -187,7 +187,6 @@ def populate_sample_data():
         owner="robert.anderson@company.com",
         business_unit="Pricing Strategy",
         risk_tier=RiskTier.HIGH,
-        approval_status=ApprovalStatus.REJECTED,
         description="Real-time pricing optimization based on demand, inventory, and competitor pricing. "
                     "Adjusts prices dynamically to maximize revenue.",
         compliance_tags=["FAIR_PRICING", "CONSUMER_PROTECTION"],
@@ -195,6 +194,7 @@ def populate_sample_data():
         human_oversight_required=True,
     )
     pricing_model.add_audit_entry("Initial model review completed")
+    pricing_model.submit_for_review(pricing_model.owner)
     pricing_model.reject("Ethics Review Board",
                         "Insufficient fairness controls - potential for discriminatory pricing")
 

@@ -49,6 +49,7 @@ def test_approve_model():
         risk_tier=RiskTier.HIGH
     )
 
+    metadata.submit_for_review(metadata.owner)
     metadata.approve("John Doe")
 
     assert metadata.approval_status == ApprovalStatus.APPROVED
@@ -66,6 +67,7 @@ def test_reject_model():
         risk_tier=RiskTier.CRITICAL
     )
 
+    metadata.submit_for_review(metadata.owner)
     metadata.reject("Jane Smith", "Insufficient documentation")
 
     assert metadata.approval_status == ApprovalStatus.REJECTED
@@ -104,3 +106,43 @@ def test_approval_status_enum():
     assert ApprovalStatus.UNDER_REVIEW == "under_review"
     assert ApprovalStatus.APPROVED == "approved"
     assert ApprovalStatus.REJECTED == "rejected"
+
+
+def _model(owner="priya.shah"):
+    return GovernanceMetadata(model_id="credit-001", model_name="Credit Scorer",
+                              owner=owner, business_unit="Retail Lending",
+                              risk_tier=RiskTier.HIGH)
+
+
+def test_approval_requires_review_first():
+    import pytest
+    with pytest.raises(ValueError, match="Cannot move from pending to approved"):
+        _model().approve("j.doe")
+
+
+def test_owner_cannot_self_approve():
+    import pytest
+    m = _model(); m.submit_for_review(m.owner)
+    with pytest.raises(ValueError, match="owner cannot approve"):
+        m.approve("Priya.Shah")
+
+
+def test_anonymous_approval_and_empty_reason_rejected():
+    import pytest
+    m = _model(); m.submit_for_review(m.owner)
+    with pytest.raises(ValueError, match="accountable person"):
+        m.approve("")
+    with pytest.raises(ValueError, match="reason is required"):
+        m.reject("j.doe", " ")
+
+
+def test_rejected_model_returns_to_pending():
+    m = _model(); m.submit_for_review(m.owner); m.reject("j.doe", "missing docs")
+    m.resubmit(m.owner)
+    assert m.approval_status == ApprovalStatus.PENDING
+
+
+def test_timestamps_are_utc():
+    m = _model(); m.add_audit_entry("x")
+    assert m.created_at.tzinfo is not None
+    assert m.audit_trail[-1].startswith("[") and "+00:00]" in m.audit_trail[-1]

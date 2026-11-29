@@ -11,7 +11,7 @@ model validation, regulatory classification, and materiality thresholds.
 from datetime import datetime
 from typing import Optional
 from pydantic import Field
-from .schema import GovernanceMetadata
+from .schema import GovernanceMetadata, utc_now
 
 
 class FinancialServicesMetadata(GovernanceMetadata):
@@ -63,7 +63,7 @@ class FinancialServicesMetadata(GovernanceMetadata):
         Args:
             validator: Name of the independent validator
         """
-        self.model_validation_date = datetime.now()
+        self.model_validation_date = utc_now()
         self.independent_validator = validator
         self.mark_reviewed()
         self.add_audit_entry(f"Model validated by {validator}")
@@ -115,7 +115,7 @@ class HealthcareMetadata(GovernanceMetadata):
             reviewer: Name and credentials of clinical reviewer
             populations: Patient populations reviewed
         """
-        self.clinical_review_date = datetime.now()
+        self.clinical_review_date = utc_now()
         self.clinical_reviewer = reviewer
         self.patient_populations.extend(populations)
         self.mark_reviewed()
@@ -179,6 +179,7 @@ if __name__ == "__main__":
 
     # Demonstrate that all base schema methods work
     print("\n--- Base Schema Compatibility ---")
+    hc_model.submit_for_review(hc_model.owner)
     hc_model.approve("Governance Committee")
     print(f"Approval Status: {hc_model.approval_status}")
     print(f"Latest audit entry: {hc_model.audit_trail[-1]}")

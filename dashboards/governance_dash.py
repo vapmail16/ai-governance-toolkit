@@ -139,7 +139,7 @@ def main():
                 {"Business Unit": bu, "Count": count}
                 for bu, count in stats["business_unit_distribution"].items()
             ])
-            st.dataframe(bu_df, use_container_width=True)
+            st.dataframe(bu_df, width="stretch")
 
     # Filters
     st.header("Model Registry")
@@ -216,7 +216,7 @@ def main():
             return [''] * len(row)
 
         styled_df = df.style.apply(highlight_risk, axis=1)
-        st.dataframe(styled_df, use_container_width=True)
+        st.dataframe(styled_df, width="stretch")
 
         # Model details expander
         st.subheader("Model Details")

@@ -46,9 +46,14 @@ class GovernanceRegistry:
             return json.load(f)
 
     def _save_registry(self, data: Dict[str, Any]) -> None:
-        """Save the registry to disk."""
-        with open(self.registry_path, "w") as f:
-            json.dump(data, f, indent=2, default=str)
+        """Save the registry to disk atomically.
+
+        Writes to a temporary file, then swaps it in, so a crash never
+        leaves a half-written registry.
+        """
+        tmp = self.registry_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2, default=str))
+        tmp.replace(self.registry_path)
 
     def register_model(self, metadata: GovernanceMetadata) -> None:
         """
