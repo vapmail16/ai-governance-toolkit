@@ -49,3 +49,37 @@ def fetch_mlflow_metadata(
         monitoring_plan_documented=mappings._bool_flag(tags.get("monitoring_plan_documented")),
         held_out_accuracy=mappings._optional_float(params.get("held_out_accuracy")),
     )
+
+
+class MLflowEvidentlyAdapter:
+    """Book-facing MLflow + Evidently adapter returning ModelMetadata (Chapter 3)."""
+
+    def __init__(self, mlflow_tracking_uri: str):
+        mlflow.set_tracking_uri(mlflow_tracking_uri)
+        self.client = MlflowClient()
+
+    def fetch_metadata(self, model_name: str,
+                       version: str,
+                       evidently_drift_score: float = None):
+        from governance.metadata import ModelMetadata
+
+        mv = self.client.get_model_version(model_name, version)
+        run = self.client.get_run(mv.run_id)
+        tags = {**(mv.tags or {}), **(run.data.tags or {})}
+        params = run.data.params or {}
+        return ModelMetadata(
+            model_id=f"{model_name}:{version}",
+            model_name=model_name,
+            business_owner=tags.get("business_owner", ""),
+            technical_owner=tags.get("technical_owner", ""),
+            risk_tier=tags.get("risk_tier"),
+            intended_use=params.get("intended_use", ""),
+            training_data_sources=params.get(
+                "training_data_sources", "").split(","),
+            human_oversight_required=
+                tags.get("oversight", "false").lower() == "true",
+            # MLflow 3 deprecates stages; an approval tag takes precedence.
+            approval_status=tags.get(
+                "approval_status", str(mv.current_stage or "pending")).lower(),
+            current_drift_score=evidently_drift_score,
+        )

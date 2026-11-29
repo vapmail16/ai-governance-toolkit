@@ -1,24 +1,13 @@
+# .github/workflows/governance-gate.yml
 name: AI Governance Gate
 
 on:
   push:
     branches: [main]
-    paths:
-      - "models/**"
-      - "governance/**"
-      - "config/**"
-      - "data/ch03_*"
-      - "scripts/risk_assessment.py"
-      - "scripts/run_monitoring_assessment.py"
+    paths: ["models/**"]
   pull_request:
     branches: [main]
-    paths:
-      - "models/**"
-      - "governance/**"
-      - "config/**"
-      - "data/ch03_*"
-      - "scripts/risk_assessment.py"
-      - "scripts/run_monitoring_assessment.py"
+    paths: ["models/**"]
 
 jobs:
   governance-check:
@@ -31,28 +20,33 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install toolkit
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -r requirements.txt
 
       - name: Run governance risk assessment
         env:
-          GOVERNANCE_PLATFORM: ${{ vars.GOVERNANCE_PLATFORM }}
+          PLATFORM: ${{ vars.GOVERNANCE_PLATFORM }}
         run: |
           python scripts/risk_assessment.py \
             --model-config models/config.json \
-            --output risk_report.json \
-            --html-output risk_report.html \
-            --enforce-gate \
-            --gate-policy config/governance_gate.yaml
+            --platform "$PLATFORM" \
+            --output risk_report.json
 
-      - name: Upload governance report
+      - name: Check governance gate
+        run: |
+          SCORE=$(jq '.risk_score' risk_report.json)
+          CRITICAL=$(jq '.critical_failures | length' risk_report.json)
+          FAILED=$(jq '.details | map(select(.passed == false)) | length' risk_report.json)
+          echo "Risk score: $SCORE"
+          echo "Critical failures: $CRITICAL"
+          echo "Failed checks: $FAILED"
+          python -m governance.gate_policy risk_report.json
+
+      - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: governance-report
-          path: |
-            risk_report.json
-            risk_report.md
-            risk_report.html
+          path: risk_report.json

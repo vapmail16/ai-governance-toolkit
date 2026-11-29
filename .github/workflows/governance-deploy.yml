@@ -1,0 +1,28 @@
+# .github/workflows/governance-deploy.yml
+# Governed deployment (Chapter 8). Disabled until the repository variable
+# DEPLOY_ENABLED is "true" and the registry and infrastructure secrets exist.
+name: Governed Deployment
+on:
+  push:
+    branches: [main]
+    paths: ["models/**"]
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run governance promotion gate
+        run: python scripts/promote.py --model credit_default_classifier --min-score 80
+      - name: Build governed image
+        if: success()
+        run: docker build -t credit-model:governed .
+      - name: Deploy to production
+        if: success()
+        run: terraform -chdir=infra apply -auto-approve -var="environment=production"

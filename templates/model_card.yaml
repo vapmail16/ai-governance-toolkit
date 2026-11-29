@@ -1,0 +1,19 @@
+# Model card template (Chapter 10)
+model:
+  id: credit_default_classifier
+  owner: risk.analytics@bank.example
+governance:
+  risk_tier: high
+  approval_status: approved
+  obligations: [EU_AI_Act_high_risk, SR_11-7]
+intended_use:
+  purpose: score consumer credit applications for default risk
+  out_of_scope: [pricing, collections, any decision outside consumer lending]
+monitoring:
+  drift_metric: population_stability_index
+  drift_threshold: 0.2
+agent:                          # required when the system can act
+  tools: []                     # tools the agent may call
+  permissions: none             # read_only, write, or transact
+  autonomy_level: none          # in_the_loop, on_the_loop, in_command
+  escalation_owner: risk.analytics@bank.example

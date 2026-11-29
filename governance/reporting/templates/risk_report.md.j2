@@ -1,0 +1,30 @@
+# Governance risk report: {{ model.model_name or model.model_id }}
+
+Generated: {{ generated_at }}
+
+| Field | Value |
+|---|---|
+| Model ID | {{ model.model_id }} |
+| Risk tier | {{ model.risk_tier or "unclassified" }} |
+| Composite score | {{ score }} |
+| Gate status | {{ "PASSED" if passed else "FAILED" }} |
+
+{% if critical_failures -%}
+## Critical failures
+
+{% for name in critical_failures -%}
+- {{ name }}
+{% endfor %}
+{% endif -%}
+## Failed checks
+
+{% for c in failed_checks -%}
+- **{{ c.name }}** ({{ c.category }}, {{ c.severity }}): {{ c.message }}
+{% else -%}
+- None
+{% endfor %}
+## Passed checks
+
+{% for c in passed_checks -%}
+- {{ c.name }} ({{ c.category }})
+{% endfor %}

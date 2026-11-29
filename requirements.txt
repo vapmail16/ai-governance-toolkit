@@ -1,0 +1,20 @@
+# Core runtime for the toolkit, the CI gates, and the governed inference image.
+# Optional platform SDKs live in pyproject.toml extras (watsonx, aws, azure, gcp).
+pydantic>=2.0
+pyyaml>=6.0
+jinja2>=3.1
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+mlflow>=2.10
+langgraph>=0.1
+langchain>=0.2
+langchain-community>=0.2
+shap>=0.44
+fairlearn>=0.10
+opentelemetry-api>=1.20
+opentelemetry-sdk>=1.20
+prometheus-client>=0.20
+streamlit>=1.30
+fastapi>=0.110
+uvicorn>=0.29

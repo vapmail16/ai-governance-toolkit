@@ -281,7 +281,7 @@ class GovernanceMetadata(BaseModel):
         if approver and approver.strip().lower() == self.owner.strip().lower():
             raise ValueError("The model owner cannot approve their own model")
         self._transition(ApprovalStatus.APPROVED, approver)
-        self.mark_reviewed()
+        self.last_reviewed = utc_now()
         self.add_audit_entry(f"Approved by {approver}")
 
     def reject(self, reviewer: str, reason: str) -> None:

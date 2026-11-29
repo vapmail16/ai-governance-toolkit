@@ -1,0 +1,15 @@
+# Deployment runbook template (Chapter 8)
+model_id: credit_default_classifier
+environment: production
+owner: risk.analytics@bank.example
+rollback:
+  trigger_metric: population_stability_index
+  trigger_threshold: 0.2
+  authorized_role: on_call_credit_risk    # a role, resolvable out of hours
+  command: >
+    python -c "from mlflow import MlflowClient;
+    MlflowClient().set_registered_model_alias(
+    'credit_default_classifier', 'production', '{previous_version}')"
+monitoring:
+  dashboard: grafana/credit-model-governed
+  alert_channel: credit-risk-oncall

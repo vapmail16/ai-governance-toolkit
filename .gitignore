@@ -68,3 +68,10 @@ mlartifacts/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Manuscripts and working notes stay out of the companion repo
+chapters/
+*.docx
+*.pdf
+issue_log.txt
+.claude/

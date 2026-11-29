@@ -1,0 +1,14 @@
+# Single governance settings file (Chapter 10)
+promotion_gate:
+  min_readiness_score: 80
+  stricter_thresholds: { high: 85, critical: 95 }
+monitoring:
+  drift_metric: population_stability_index
+  alert_channel: governance-oncall
+red_team:
+  categories: [prompt_injection, jailbreak, pii_extraction,
+               scope_violation, role_impersonation]
+  run_on: every_deployment
+maturity:
+  dimensions: [strategy, process, technology, culture, compliance]
+  target_level: 4

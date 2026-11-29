@@ -1,0 +1,14 @@
+services:
+  inference:
+    build: .
+    image: credit-model:governed
+    ports: ["8080:8080"]
+    environment:
+      GOVERNANCE_RISK_TIER: high
+      MODEL_ALIAS: production
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://host.docker.internal:5000}
+    restart: unless-stopped
+  monitoring:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    depends_on: [inference]

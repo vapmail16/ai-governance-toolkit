@@ -34,13 +34,24 @@ ai-governance-toolkit/
 │   ├── ethics/                  # Ch5 criteria, validators, oversight metrics
 │   ├── workflow/                # Ch5 LangGraph HITL decision graph
 │   ├── observability/           # Ch6 tracing, Prometheus, alerts, logging
-│   ├── agents/                  # Ch7 guardrails, governed LangGraph pipeline
-│   ├── adapters/
+│   ├── agents/                  # Ch7 guardrails, autonomy, budgets, memory, escalation, scenarios
+│   ├── deployment/              # Ch8 registry gate, rollback, contract, A/B test, sign-off
+│   ├── red_team.py / llm_eval.py                          # Ch9
+│   ├── maturity.py                                        # Ch10 maturity assessment
+│   ├── metadata.py              # Ch3 platform-neutral ModelMetadata
+│   ├── adapters/                # Ch3 watsonx, Azure, SageMaker, Vertex AI, MLflow adapters
+│   ├── reporting/               # Ch3 Markdown risk report generator
 │   ├── monitoring/              # Ch3 offline drift (extended in Ch6 with PSI/KS verdicts)
 │   ├── platforms/
 │   └── templates/               # Ch3 HTML (e.g. risk_report.html.j2)
 ├── templates/
-│   └── compliance_audit_report.md.j2
+│   ├── compliance_audit_report.md.j2
+│   ├── model_card.yaml            # Ch10
+│   ├── governance_config.yaml     # Ch10
+│   └── deployment_runbook.yaml    # Ch8
+├── examples/                      # Runnable book examples (Ch1, Ch3, Ch8, Ch10)
+├── serve.py / Dockerfile / docker-compose.yml   # Ch8 governed serving
+├── infra/main.tf                  # Ch8 Terraform module
 ├── agents/                        # Ch7 companion entry points
 │   ├── governed_agent.py
 │   └── multi_agent.py
@@ -54,7 +65,9 @@ ai-governance-toolkit/
 │   ├── compliance_assessment.py        # Ch4 compliance CLI
 │   ├── ethical_decision.py             # Ch5 ethical validation + HITL
 │   ├── observability_assessment.py     # Ch6 drift snapshot + alerts + Prometheus
-│   └── run_governed_agent.py           # Ch7 governed agent pipeline CLI
+│   ├── run_governed_agent.py           # Ch7 governed agent pipeline CLI
+│   ├── promote.py                      # Ch8 promotion gate for CI
+│   ├── run_red_team.py / run_llm_eval.py / run_hardened_rerun.py   # Ch9
 ├── models/
 │   └── config.json               # Sample metadata for CI / demos
 ├── config/
@@ -72,6 +85,7 @@ ai-governance-toolkit/
 │   ├── ch06_observability_monitoring.ipynb
 │   └── ch07_governed_agent.ipynb
 ├── tests/
+├── requirements.txt
 └── pyproject.toml
 ```
 
@@ -128,6 +142,9 @@ ai-governance-toolkit/
 
 **Try it:**
 ```bash
+# Approval workflow: three refused approvals, then a valid one
+python examples/approval_workflow.py
+
 # Create a governance record
 python3 << EOF
 from governance.schema import GovernanceMetadata, RiskTier
@@ -151,7 +168,7 @@ EOF
 streamlit run dashboards/governance_dash.py
 ```
 
-### Chapter 2: Responsible AI with Watsonx
+### Chapter 2: Responsible AI in Practice
 *Implemented - Fairness monitoring, bias detection, SHAP explanations, and fairness gating*
 
 ### Chapter 3: AI Risk and Control Frameworks
@@ -174,6 +191,8 @@ streamlit run dashboards/governance_dash.py
 - `governance/adapters/`, `governance/monitoring/`, `governance/risk_reporting.py`, `governance/templates/risk_report.html.j2`
 - `scripts/risk_assessment.py`, `scripts/run_monitoring_assessment.py`
 - `models/config.json`, `.github/workflows/governance-gate.yml`
+- `governance/metadata.py` and the book's platform adapters: `governance/adapters/watsonx_adapter.py`, `azure_adapter.py`, `sagemaker_adapter.py`, `vertex_adapter.py`, `oss_adapter.py` (install the matching extra, for example `pip install -e ".[watsonx]"`)
+- `governance/reporting/` (Markdown risk report), `examples/gate_policy_demo.py`
 
 **Try it (risk assessment + tier gate + HTML):**
 ```bash
@@ -298,7 +317,7 @@ Ch3 offline drift (`run_monitoring_assessment.py`) and Ch6 runtime observability
 - **LangGraph pipeline** — `input_guardrail` → `plan_tools` → `govern_tools` → `call_backend` → `output_filter`
 - **Policy validation** — `validate_run()` assertions for compliant trajectories
 - **Multi-agent governance** — per-role tool policies with shared audit log
-- **Pluggable LLM backends** — Watsonx, OpenAI, Azure, Ollama, or offline `STUB`
+- **Pluggable LLM backends** — watsonx, OpenAI, Azure, Ollama, or offline `STUB`
 - **CLI:** `scripts/run_governed_agent.py`
 
 **Key files:** `governance/agents/`, `agents/governed_agent.py`, `config/agent_scope.yaml`
@@ -318,14 +337,56 @@ python scripts/run_governed_agent.py \
 
 Chapter examples: loan balance allowed, injection blocked even when in-scope vocabulary present, poem request out-of-scope.
 
-### Chapter 8: Enterprise Deployment
-*Coming soon - MLflow integration, Docker, promotion pipelines*
+### Chapter 8: Enterprise AI Deployment Strategies
+
+**What you'll build:**
+- **Governed registry** — MLflow versions carry governance tags; the gate rebuilds the record from those tags
+- **Promotion gate** — weighted checks; a block names the failing checks (`scripts/promote.py`)
+- **Rollback** — move the `production` alias back one version
+- **Integration contract** — feature contract check and governed response envelope
+- **Governed A/B test** — a fairness guardrail overrides an accuracy gain
+- **Sign-off matrix** — required approvers by risk tier
+- **Serving and infrastructure** — `serve.py` (fails closed), `Dockerfile`, `docker-compose.yml`, `infra/main.tf`, `.github/workflows/governance-deploy.yml`
+
+**Key files:** `governance/deployment/`, `templates/deployment_runbook.yaml`
+
+**Try it:**
+```bash
+python examples/ch08_promotion_and_rollback.py
+python examples/ch08_integration_abtest_signoff.py
+```
 
 ### Chapter 9: Future of AI Governance
-*Coming soon - Red-teaming, LLM evaluation harness*
 
-### Chapter 10: Practitioner Roadmap
-*Coming soon - Complete integration, maturity assessment*
+**What you'll build:**
+- **Red-team library** — ten attack cases across five categories, scored against the governed agent
+- **LLM evaluation harness** — policy, relevancy, and faithfulness scores decide whether an answer is returned
+- **Hardened re-run** — the same attacks after the fixes
+
+**Key files:** `governance/red_team.py`, `governance/llm_eval.py`
+
+**Try it:**
+```bash
+python scripts/run_red_team.py
+python scripts/run_llm_eval.py
+python scripts/run_hardened_rerun.py
+```
+
+### Chapter 10: Practitioner Roadmap for AI Governance
+
+**What you'll build:**
+- **Integrated lifecycle** — one record through schema, risk engine, compliance, and gate
+- **Maturity assessment** — five dimensions; the weakest dimension sets the overall level
+- **Ninety-day roadmap** and reusable **templates** (model card, governance configuration)
+
+**Key files:** `governance/maturity.py`, `examples/end_to_end_credit_model.py`, `templates/`
+
+**Try it:**
+```bash
+python examples/end_to_end_credit_model.py
+python -m governance.maturity
+python examples/ninety_day_roadmap.py
+```
 
 ## 🔧 Development
 
@@ -450,7 +511,9 @@ MIT License - see LICENSE file for details
 - Advanced credentials from University of Oxford in AI, Generative AI, Cloud, and MLOps
 
 **Vikkas Arun Pareek**
-- [Bio to be added]
+- Senior IT and AI consultant in credit risk and capital markets, with about 19 years across banking, fintech, and enterprise data
+- CFA charterholder and Fellow Chartered Accountant (ICAI)
+- Teaches production-grade MCP and agentic AI systems at Oxford
 
 ## 📚 Citation
 
