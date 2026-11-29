@@ -30,7 +30,7 @@ def analyze(
         missing_e = tuple(e for e in req.evidence_types if e not in available_evidence)
         if not missing_c and not missing_e:
             status = "satisfied"
-        elif missing_c == req.required_controls:
+        elif missing_c == req.required_controls and missing_e == req.evidence_types:
             status = "missing"
         else:
             status = "partial"

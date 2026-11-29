@@ -18,23 +18,48 @@ from governance.compliance.registry import REQUIREMENTS
 from governance.schema import ApprovalStatus, GovernanceMetadata, RiskTier
 
 
+def _sys(**kw):
+    base = {"domain": None, "practices": [], "interacts_with_people": False}
+    base.update(kw)
+    return base
+
+
 def test_classify_credit_scoring_as_high():
-    assert classify({"domain": "credit_scoring"}) == EUAIActRiskTier.HIGH
+    assert classify(_sys(domain="credit_scoring")) == EUAIActRiskTier.HIGH
 
 
 def test_classify_prohibited_practice():
     assert (
-        classify({"domain": "general", "practices": ["social_scoring"]})
+        classify(_sys(domain="general", practices=["social_scoring"]))
         == EUAIActRiskTier.PROHIBITED
     )
 
 
 def test_classify_chatbot_as_limited():
-    assert classify({"interacts_with_people": True}) == EUAIActRiskTier.LIMITED
+    assert classify(_sys(interacts_with_people=True)) == EUAIActRiskTier.LIMITED
 
 
-def test_classify_minimal_default():
-    assert classify({}) == EUAIActRiskTier.MINIMAL
+def test_classify_minimal_only_when_recorded():
+    assert classify(_sys()) == EUAIActRiskTier.MINIMAL
+
+
+def test_classify_refuses_to_guess():
+    import pytest
+    with pytest.raises(ValueError, match="Needs review"):
+        classify({})
+    with pytest.raises(ValueError, match="interacts_with_people"):
+        classify({"domain": "marketing", "practices": []})
+
+
+def test_prohibited_system_scores_zero():
+    result = ComplianceMapper().assess(_sys(name="x", practices=["social_scoring"]))
+    assert result["compliance_score"] == 0
+
+
+def test_missing_needs_both_controls_and_evidence_absent():
+    req = requirements_for(EUAIActRiskTier.HIGH)[0]
+    assert analyze([req], set(), {req.evidence_types[0]})[0].status == "partial"
+    assert analyze([req], set(), set())[0].status == "missing"
 
 
 def test_gap_analysis_partial_vs_missing():
@@ -54,6 +79,10 @@ def test_mapper_credit_scorer_example_score():
         {
             "name": "retail-credit-scorer-v3",
             "domain": "credit_scoring",
+        "practices": [],
+        "interacts_with_people": True,
+            "practices": [],
+            "interacts_with_people": True,
             "implemented_controls": [
                 "risk_register",
                 "periodic_risk_review",
@@ -106,6 +135,10 @@ def test_generate_audit_report_lists_remediation():
         {
             "name": "retail-credit-scorer-v3",
             "domain": "credit_scoring",
+        "practices": [],
+        "interacts_with_people": True,
+            "practices": [],
+            "interacts_with_people": True,
             "implemented_controls": [
                 "risk_register",
                 "periodic_risk_review",
@@ -174,6 +207,8 @@ def test_compliance_monitor_flags_stale_evidence():
     system = {
         "name": "m",
         "domain": "credit_scoring",
+        "practices": [],
+        "interacts_with_people": True,
         "implemented_controls": [
             "risk_register",
             "periodic_risk_review",

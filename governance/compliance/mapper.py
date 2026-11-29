@@ -25,6 +25,8 @@ class ComplianceMapper:
         findings = analyze(requirements, implemented, evidence)
         satisfied = sum(1 for f in findings if f.status == "satisfied")
         score = round(100 * satisfied / len(findings)) if findings else 100
+        if tier == EUAIActRiskTier.PROHIBITED:
+            score = 0  # no control makes a prohibited practice compliant
 
         return {
             "system": system.get("name", "unnamed"),

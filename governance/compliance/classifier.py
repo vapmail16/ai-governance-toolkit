@@ -29,12 +29,22 @@ _DOMAIN_TAG_HINTS = {
 }
 
 
+REQUIRED_ATTRIBUTES = ("domain", "practices", "interacts_with_people")
+
+
 def classify(system: Mapping[str, Any]) -> EUAIActRiskTier:
     """
     Classify a system description into an EU AI Act risk tier.
 
-    Decision aid only — not a legal determination. Confirm tier with accountable owners.
+    Decision aid only, not a legal determination. Confirm tier with accountable owners.
+    The classifier refuses to guess: if domain, practices or interacts_with_people
+    has not been recorded, it raises instead of returning MINIMAL, because the
+    minimal tier carries no obligations at all. A recorded None or empty list
+    counts as recorded.
     """
+    unknown = [a for a in REQUIRED_ATTRIBUTES if a not in system]
+    if unknown:
+        raise ValueError(f"Needs review, attributes not recorded: {unknown}")
     practices = set(system.get("practices") or [])
     if practices & PROHIBITED_PRACTICES:
         return EUAIActRiskTier.PROHIBITED

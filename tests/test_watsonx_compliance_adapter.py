@@ -14,6 +14,8 @@ FACTS = {
         "owner": "priya.shah",
         "business_unit": "Retail Lending",
         "domain": "credit_scoring",
+        "practices": "",
+        "interacts_with_people": "true",
         "risk_tier": "high",
         "training_data_sources": "loans_2019_2024,bureau_feed",
         "held_out_accuracy": "0.91",
