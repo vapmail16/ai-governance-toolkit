@@ -22,6 +22,7 @@ def build_metrics_snapshot(
     *,
     latencies: Optional[Iterable[float]] = None,
     accuracy: Optional[float] = None,
+    accuracy_as_of: Optional[str] = None,
     throughput: Optional[float] = None,
     previous_psi: Optional[float] = None,
     bins: int = 10,
@@ -41,6 +42,8 @@ def build_metrics_snapshot(
         "ks_p_value": round(ks["p_value"], 6),
         "ks_verdict": ks_verdict(ks["p_value"]),
         "accuracy": accuracy if accuracy is not None else None,
+        # Ground truth arrives late, so accuracy is never live: keep its date.
+        "accuracy_as_of": accuracy_as_of,
         "p95_latency": round(p95, 4),
         "throughput": throughput,
         "psi_delta": round(psi - previous_psi, 4) if previous_psi is not None else None,

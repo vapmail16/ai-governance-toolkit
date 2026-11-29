@@ -27,11 +27,10 @@ def test_traced_prediction_sets_governance_span_attributes():
         model_id="credit-risk-v7",
         risk_tier="high",
         owner="risk-analytics",
-        confidence=0.87,
     )
 
-    def predict(_):
-        return 0.73
+    def predict(_):  # stub model: score and the probability of the predicted class
+        return 0.73, 0.87
 
     out = traced_prediction(predict, {"income": 52000}, ctx, tracer_provider=provider)
     assert out == 0.73
@@ -41,6 +40,7 @@ def test_traced_prediction_sets_governance_span_attributes():
     assert attrs["model.id"] == "credit-risk-v7"
     assert attrs["model.risk_tier"] == "high"
     assert attrs["prediction.value"] == 0.73
+    assert attrs["prediction.confidence"] == 0.87
 
 
 def test_governance_metrics_prometheus_exposition():

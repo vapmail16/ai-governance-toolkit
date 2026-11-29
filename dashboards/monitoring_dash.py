@@ -54,18 +54,23 @@ def main() -> None:
     baseline, production = _load_drift_series()
     latencies = [0.08, 0.11, 0.31, 0.09, 0.12]
     accuracy = st.number_input("Rolling accuracy (demo)", min_value=0.0, max_value=1.0, value=0.78, step=0.01)
+    accuracy_as_of = st.date_input("Accuracy last reconciled on").isoformat()
     snapshot = build_metrics_snapshot(
         baseline,
         production,
         latencies=latencies,
         accuracy=accuracy,
+        accuracy_as_of=accuracy_as_of,
     )
     rules = load_alert_rules(_REPO_ROOT / "config" / "observability_alerts.yaml")
     fired = evaluate_alert_rules(snapshot, rules)
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        st.metric("Accuracy", f"{snapshot['accuracy']:.3f}" if snapshot["accuracy"] is not None else "—")
+        st.metric(
+            f"Accuracy, last reconciled {snapshot['accuracy_as_of'] or 'n/a'}",
+            f"{snapshot['accuracy']:.3f}" if snapshot["accuracy"] is not None else "n/a",
+        )
     with c2:
         st.metric("p95 latency (s)", f"{snapshot['p95_latency']:.3f}")
     with c3:

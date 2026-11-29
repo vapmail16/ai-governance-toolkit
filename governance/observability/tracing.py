@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Tuple
 
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
@@ -16,7 +16,6 @@ class InferenceTraceContext:
     model_id: str
     risk_tier: str
     owner: str
-    confidence: float
     model_version: str = "1"
 
 
@@ -32,13 +31,18 @@ def configure_tracer(
 
 
 def traced_prediction(
-    predict_fn: Callable[[Any], float],
+    predict_fn: Callable[[Any], Tuple[float, float]],
     input_data: Any,
     metadata: InferenceTraceContext,
     *,
     tracer_provider: Optional[TracerProvider] = None,
 ) -> float:
-    """Wrap one prediction with an OpenTelemetry span and governance attributes."""
+    """Wrap one prediction with an OpenTelemetry span and governance attributes.
+
+    ``predict_fn`` returns ``(prediction, confidence)``, where confidence is the
+    probability the model assigned to this prediction, so confidence is
+    measured per request rather than read from model metadata.
+    """
     if tracer_provider is not None:
         trace.set_tracer_provider(tracer_provider)
     tracer = trace.get_tracer("ai.governance.tracer")
@@ -47,9 +51,10 @@ def traced_prediction(
         span.set_attribute("model.version", metadata.model_version)
         span.set_attribute("model.risk_tier", metadata.risk_tier)
         span.set_attribute("model.owner", metadata.owner)
-        prediction = float(predict_fn(input_data))
+        prediction, confidence = predict_fn(input_data)
+        prediction = float(prediction)
         span.set_attribute("prediction.value", prediction)
-        span.set_attribute("prediction.confidence", float(metadata.confidence))
+        span.set_attribute("prediction.confidence", float(confidence))
         return prediction
 
 
