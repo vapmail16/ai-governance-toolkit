@@ -1,4 +1,4 @@
-"""LangGraph governed agentic pipeline (Chapter 7)."""
+"""Linear governed pipeline (Chapter 7). See loop.py for the full loop."""
 
 from __future__ import annotations
 
@@ -59,6 +59,13 @@ def call_backend(
     return {"response": response, "audit_log": audit}
 
 
+def refuse(state: GovernedAgentState) -> Dict[str, Any]:
+    audit = list(state.get("audit_log", []))
+    audit.append("Refused before planning")
+    return {"response": "Request blocked by governance policy.",
+            "audit_log": audit}
+
+
 def _make_call_backend_node(llm: Optional[GovernedLLM]):
     def node(state: GovernedAgentState) -> Dict[str, Any]:
         return call_backend(state, llm=llm)
@@ -75,7 +82,13 @@ def build_governed_graph(*, llm: Optional[GovernedLLM] = None):
     graph.add_node("call_backend", _make_call_backend_node(llm))
     graph.add_node("output_filter", output_filter)
     graph.set_entry_point("input_guardrail")
-    graph.add_edge("input_guardrail", "plan_tools")
+    # Blocked input ends the run before the planner, model, or tools run.
+    graph.add_node("refuse", refuse)
+    graph.add_conditional_edges(
+        "input_guardrail",
+        lambda s: "refuse" if "INPUT_BLOCKED" in s.get("governance_flags", [])
+        else "plan_tools")
+    graph.add_edge("refuse", END)
     graph.add_edge("plan_tools", "govern_tools")
     graph.add_edge("govern_tools", "call_backend")
     graph.add_edge("call_backend", "output_filter")

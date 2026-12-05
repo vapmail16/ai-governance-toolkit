@@ -1,4 +1,4 @@
-"""Run budget that halts runaway agents (Chapter 7, saved in the book as budget.py)."""
+"""Run budget checked before each tool call (Chapter 7, budget.py)."""
 
 
 class RunBudget:
@@ -8,25 +8,32 @@ class RunBudget:
         self.max_repeats = max_repeats
         self.steps, self.cost, self.history = 0, 0.0, []
 
-    def charge(self, tool, args, cost_usd):
+    def authorize(self, tool, args, cost_usd):
+        """Decide before a call runs; charge only calls that may run."""
+        if cost_usd < 0:
+            raise ValueError('cost estimate cannot be negative')
+        key = (tool, repr(sorted(args.items())))
+        if self.steps >= self.max_steps:
+            return 'HALT: step limit reached'
+        if self.cost + cost_usd > self.max_cost_usd:
+            return 'HALT: cost limit reached'
+        if self.history.count(key) >= self.max_repeats:
+            return 'HALT: repeated identical call'
         self.steps += 1
         self.cost += cost_usd
-        self.history.append((tool, tuple(sorted(args.items()))))
-        if self.steps > self.max_steps:
-            return 'HALT: step limit exceeded'
-        if self.cost > self.max_cost_usd:
-            return 'HALT: cost limit exceeded'
-        if self.history.count(self.history[-1]) > self.max_repeats:
-            return 'HALT: repeated identical call'
+        self.history.append(key)
         return 'CONTINUE'
+
+    # Backward-compatible name used by earlier examples.
+    charge = authorize
 
 
 if __name__ == "__main__":
     # A stuck agent that keeps retrying the same lookup.
     budget = RunBudget()
     plan = [('search_knowledge_base', {'q': 'refund policy'}, 0.04)] * 6
-    for tool, args, cost in plan:
-        verdict = budget.charge(tool, args, cost)
-        print(f"step {budget.steps}: {tool:<22} cost=${budget.cost:.2f}  {verdict}")
+    for n, (tool, args, cost) in enumerate(plan, start=1):
+        verdict = budget.authorize(tool, args, cost)
+        print(f"call {n}: {tool:<22} spent=${budget.cost:.2f}  {verdict}")
         if verdict.startswith('HALT'):
             break

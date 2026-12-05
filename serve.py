@@ -33,9 +33,10 @@ def load_governed_model(client, name):
 
 @app.on_event("startup")
 def _load() -> None:
-    global MODEL, GOVERNANCE
+    global MODEL, GOVERNANCE, MODEL_VERSION
     name = os.environ.get("MODEL_NAME", "credit_default_classifier")
     version, GOVERNANCE = load_governed_model(MlflowClient(), name)
+    MODEL_VERSION = f"{name}:v{version.version}"
     MODEL = mlflow.sklearn.load_model(f"models:/{name}@production")
 
 
@@ -49,5 +50,6 @@ def predict(req: Prediction):
     score = float(MODEL.predict_proba([req.features])[0].max())
     return {"prediction": int(MODEL.predict([req.features])[0]),
             "confidence": score,
+            "model_version": MODEL_VERSION,
             "model_owner": GOVERNANCE.get("governance.owner"),
             "risk_tier": GOVERNANCE.get("governance.risk_tier")}

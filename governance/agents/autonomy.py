@@ -38,6 +38,7 @@ EXAMPLE_AGENTS = [
     AgentProfile('portfolio_qa_agent', 1, 1, 3, 2, 2),
     AgentProfile('ticket_triage_agent', 2, 1, 2, 2, 2),
     AgentProfile('payment_release_agent', 3, 3, 3, 3, 3),
+    AgentProfile('record_cleanup_agent', 3, 1, 1, 1, 1),
 ]
 
 if __name__ == "__main__":

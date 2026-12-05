@@ -5,9 +5,16 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY governance/ ./governance/
 COPY serve.py .
-LABEL governance.model_id="credit_default_classifier" \
-      governance.risk_tier="high" \
-      governance.owner="risk.analytics@bank.example"
+# Label values come from the registry version at build time
+# (scripts/build_args.py), so the image never restates them by hand.
+ARG MODEL_ID
+ARG MODEL_VERSION
+ARG RISK_TIER
+ARG OWNER
+LABEL governance.model_id="${MODEL_ID}" \
+      governance.model_version="${MODEL_VERSION}" \
+      governance.risk_tier="${RISK_TIER}" \
+      governance.owner="${OWNER}"
 USER service
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s \

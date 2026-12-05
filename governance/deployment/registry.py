@@ -48,7 +48,7 @@ def extract_governance_metadata(model_name, version, client=None):
         model_name=model_name,
         owner=tags.get("governance.owner", "unassigned"),
         business_unit=tags.get("governance.business_unit", "unassigned"),
-        risk_tier=RiskTier(tags.get("governance.risk_tier", "low")),
+        risk_tier=RiskTier(tags.get("governance.risk_tier", "critical")),
         approval_status=ApprovalStatus(
             tags.get("governance.approval_status", "pending")),
         compliance_tags=[t for t in
